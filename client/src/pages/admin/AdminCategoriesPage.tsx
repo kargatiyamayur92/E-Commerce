@@ -1,0 +1,120 @@
+import { useEffect, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { categoryApi } from '../../api/category.api';
+import type { Category } from '../../types';
+import { extractErrorMessage } from '../../utils/formatters';
+
+export default function AdminCategoriesPage() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const loadCategories = () => {
+    categoryApi
+      .getAll()
+      .then((res) => setCategories(res.data.data || []))
+      .catch(() => setCategories([]));
+  };
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await categoryApi.create({ name, description });
+      toast.success('Category created');
+      setName('');
+      setDescription('');
+      loadCategories();
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!window.confirm('Delete this category?')) return;
+    try {
+      await categoryApi.remove(id);
+      toast.success('Category deleted');
+      loadCategories();
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+        Manage Categories
+      </h1>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <form
+          onSubmit={handleCreate}
+          className="liquid-glass h-fit rounded-2xl p-6 space-y-4"
+        >
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-white">
+            <Plus className="h-4 w-4 text-cyan-300" />
+            New Category
+          </h2>
+          <input
+            required
+            placeholder="Category Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="glass-input"
+          />
+          <textarea
+            required
+            rows={3}
+            placeholder="Description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="glass-input"
+          />
+          <button type="submit" disabled={saving} className="glass-btn-primary w-full">
+            {saving ? 'Saving...' : 'Create Category'}
+          </button>
+        </form>
+
+        <div className="liquid-glass rounded-2xl p-6 lg:col-span-2">
+          <h2 className="mb-4 font-display text-lg font-semibold text-white">
+            All Categories ({categories.length})
+          </h2>
+          <div className="space-y-3">
+            {categories.map((cat) => (
+              <div
+                key={cat.id}
+                className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4"
+              >
+                <div>
+                  <p className="font-semibold text-white">
+                    {cat.name || `Category #${cat.id}`}
+                  </p>
+                  <p className="text-xs text-slate-400">{cat.description}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(cat.id)}
+                  className="glass-btn-danger px-2.5 py-1.5 text-xs"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+            {categories.length === 0 && (
+              <p className="text-xs text-slate-400">No categories found.</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

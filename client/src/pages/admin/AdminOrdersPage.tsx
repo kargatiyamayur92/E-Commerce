@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'react';
+import { FileDown } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { orderApi } from '../../api/order.api';
+import type { Order } from '../../types';
+import {
+  extractErrorMessage,
+  formatCurrency,
+  getStatusBadgeClass,
+} from '../../utils/formatters';
+import { downloadOrderInvoicePdf } from '../../utils/pdfGenerator';
+
+const STATUS_OPTIONS = ['PENDING', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
+
+export default function AdminOrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  const loadOrders = () => {
+    orderApi
+      .getAllOrders()
+      .then((res) => setOrders(res.data.data || []))
+      .catch(() => setOrders([]));
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  const handleStatusChange = async (orderId: number, status: string) => {
+    try {
+      await orderApi.updateOrderStatus(orderId, status);
+      toast.success(`Order status updated to ${status}`);
+      loadOrders();
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+        Manage Orders ({orders.length})
+      </h1>
+
+      <div className="liquid-glass rounded-2xl p-6 overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-white/10 text-xs uppercase text-slate-400">
+            <tr>
+              <th className="pb-3">Order #</th>
+              <th className="pb-3">Customer</th>
+              <th className="pb-3">Total</th>
+              <th className="pb-3">Status</th>
+              <th className="pb-3">Update Status</th>
+              <th className="pb-3 text-right">PDF</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/10">
+            {orders.map((o) => (
+              <tr key={o.id}>
+                <td className="py-3 font-mono text-xs text-cyan-300">
+                  {o.orderNumber}
+                </td>
+                <td className="py-3">
+                  <p className="font-medium text-white">{o.shippingName}</p>
+                  <p className="text-xs text-slate-400">{o.shippingCity}</p>
+                </td>
+                <td className="py-3 font-semibold text-white">
+                  {formatCurrency(o.totalAmount)}
+                </td>
+                <td className="py-3">
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClass(
+                      o.status
+                    )}`}
+                  >
+                    {o.status}
+                  </span>
+                </td>
+                <td className="py-3">
+                  <select
+                    value={o.status}
+                    onChange={(e) => handleStatusChange(o.id, e.target.value)}
+                    className="glass-input max-w-[150px] bg-slate-900 py-1.5 text-xs"
+                  >
+                    {STATUS_OPTIONS.map((st) => (
+                      <option key={st} value={st} className='bg-transparent text-black' >
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td className="py-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => downloadOrderInvoicePdf(o)}
+                    className="glass-btn-secondary px-2.5 py-1.5 text-xs"
+                  >
+                    <FileDown className="h-3.5 w-3.5 text-cyan-300" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {orders.length === 0 && (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-xs text-slate-400">
+                  No orders found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

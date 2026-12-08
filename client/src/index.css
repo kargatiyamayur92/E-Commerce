@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  body {
+    background:
+      radial-gradient(
+        circle at 15% 15%,
+        rgba(14, 165, 233, 0.14),
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 85% 20%,
+        rgba(99, 102, 241, 0.14),
+        transparent 42%
+      ),
+      radial-gradient(
+        circle at 50% 90%,
+        rgba(20, 184, 166, 0.1),
+        transparent 45%
+      ),
+      #020617;
+    background-attachment: fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  /* Liquid Glass Surfaces */
+  .liquid-glass {
+    @apply bg-white/[0.06] backdrop-blur-liquid border border-white/[0.14] shadow-glass;
+    background-image: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 48%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+  }
+
+  .liquid-glass-strong {
+    @apply bg-slate-900/65 backdrop-blur-2xl border border-white/[0.18] shadow-glass;
+    background-image: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(15, 23, 42, 0.55) 100%
+    );
+  }
+
+  .liquid-glass-interactive {
+    @apply liquid-glass transition-all duration-300 ease-out hover:border-cyan-300/35 hover:bg-white/[0.1] hover:shadow-glass-hover;
+  }
+
+  .glass-input {
+    @apply w-full rounded-xl bg-white/[0.06] border border-white/[0.14] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 backdrop-blur-md transition-all duration-200 focus:border-cyan-400/60 focus:bg-white/[0.1] focus:outline-none focus:ring-2 focus:ring-cyan-400/20;
+  }
+
+  .glass-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition-all duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .glass-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.18] bg-white/[0.08] px-4 py-2.5 text-sm font-medium text-slate-100 backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/[0.14] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .glass-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/15 px-4 py-2 text-sm font-medium text-rose-200 backdrop-blur-md transition-all duration-200 hover:border-rose-400/50 hover:bg-rose-500/25 active:scale-[0.98];
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}
+
+/* Colour tokens — override to re-skin the effect:
+   --ink    main text colour (defaults to currentColor)
+   --ink-2  primary accent   --ink-3  secondary accent */
+:root {
+  --ink: currentColor;
+  --ink-2: #ff4fd8;
+  --ink-3: #4ff8ff;
+}
+
+/* 93 Pew-Pew — each letter fires in as a stretched laser bolt, flashes white
+   on impact with a spark, recoils and settles into a faint glow */
+.fx-pewpew {
+  font:
+    700 34px/1.1 "JetBrains Mono",
+    monospace;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  display: inline-flex;
+}
+
+.fx-pewpew b {
+  position: relative;
+  font-weight: inherit;
+  display: inline-block;
+  animation: fx-pewpew 3.2s infinite;
+  animation-delay: calc(var(--i) * 0.14s);
+}
+
+@media (width <=750px) {
+  .fx-pewpew b {
+    font-size: 30px;
+  }
+}
+
+@media (width <=550px) {
+  .fx-pewpew b {
+    font-size: 27px;
+  }
+}
+
+@media (width <=450px) {
+  .fx-pewpew b {
+    font-size: 23px;
+  }
+}
+
+/* impact spark */
+.fx-pewpew b::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.5em;
+  height: 1.5em;
+  margin: -0.75em 0 0 -0.75em;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff 0 7%,
+    var(--ink-3) 14%,
+    color-mix(in srgb, var(--ink-2) 50%, transparent) 26%,
+    transparent 46%
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: fx-pewpew-spark 3.2s ease-out infinite;
+  animation-delay: calc(var(--i) * 0.14s);
+}
+@keyframes fx-pewpew {
+  0% {
+    opacity: 0;
+    transform: translateX(-170px) scale(4, 0.08);
+    color: #fff;
+    text-shadow:
+      0 0 4px var(--ink-3),
+      0 0 10px var(--ink-3);
+    animation-timing-function: linear;
+  }
+  2% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  8% {
+    transform: translateX(0) scale(1.35, 0.7);
+    color: #fff;
+    text-shadow:
+      0 0 6px #fff,
+      0 0 16px var(--ink-3),
+      0 0 30px var(--ink-2);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  12% {
+    transform: translateX(-6px) scale(0.88, 1.14);
+  }
+  17% {
+    transform: translateX(2px) scale(1.04, 0.97);
+  }
+  24%,
+  80% {
+    opacity: 1;
+    transform: none;
+    color: var(--ink);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--ink-3) 40%, transparent);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translateX(18px);
+    text-shadow: none;
+  }
+}
+@keyframes fx-pewpew-spark {
+  0%,
+  7% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(0.45);
+  }
+  20% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
