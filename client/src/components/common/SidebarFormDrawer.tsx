@@ -85,11 +85,11 @@ export default function SidebarFormDrawer() {
       {/* Backdrop */}
       <div
         onClick={() => dispatch(closeSidebarForm())}
-        className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 backdrop-blur-sm transition-opacity"
       />
 
       {/* Liquid Glass Sidebar Panel */}
-      <aside className="liquid-glass-strong relative z-10 flex h-full w-full max-w-md flex-col border-l border-white/20 p-6 shadow-2xl">
+      <aside className="liquid-glass relative z-10 flex h-full w-full max-w-md flex-col border-l border-white/20 p-6 shadow-2xl">
         <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-2.5">
             {sidebarFormMode === 'filter' && (
@@ -121,7 +121,7 @@ export default function SidebarFormDrawer() {
           {sidebarFormMode === 'filter' && (
             <div className="space-y-5">
               <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-300">
+                <label className="mb-1.5 block text-md font-medium uppercase tracking-wider text-slate-300">
                   Search Products
                 </label>
                 <input
@@ -129,19 +129,19 @@ export default function SidebarFormDrawer() {
                   value={searchQuery}
                   onChange={(e) => dispatch(setSearchQuery(e.target.value))}
                   placeholder="Search by name, brand, or description..."
-                  className="glass-input"
+                  className="glass-input py-4 placeholder:text-white"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-300">
+                <label className="mb-2 block text-lg font-medium uppercase tracking-wider text-slate-300">
                   Category
                 </label>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => dispatch(setSelectedCategoryId(null))}
-                    className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
+                    className={`rounded-xl px-3.5 py-2 text-md font-medium transition ${
                       selectedCategoryId === null
                         ? 'bg-cyan-500/30 text-cyan-100 border border-cyan-400/50'
                         : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
@@ -154,7 +154,7 @@ export default function SidebarFormDrawer() {
                       key={cat.id}
                       type="button"
                       onClick={() => dispatch(setSelectedCategoryId(cat.id))}
-                      className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
+                      className={`rounded-xl px-3.5 py-2 text-md font-medium transition ${
                         selectedCategoryId === cat.id
                           ? 'bg-cyan-500/30 text-cyan-100 border border-cyan-400/50'
                           : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
@@ -167,7 +167,7 @@ export default function SidebarFormDrawer() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-300">
+                <label className="mb-1.5 block text-md font-medium uppercase tracking-wider text-slate-300">
                   Sort By
                 </label>
                 <select
@@ -183,12 +183,12 @@ export default function SidebarFormDrawer() {
                       )
                     )
                   }
-                  className="glass-input bg-slate-900"
+                  className="glass-input py-3"
                 >
-                  <option value="featured">Featured</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="name">Name: A to Z</option>
+                  <option value="featured" className='text-black bg-[#fff]'>Featured</option>
+                  <option value="price-asc" className='text-black bg-[#fff]'>Price: Low to High</option>
+                  <option value="price-desc" className='text-black bg-[#ffffff]'>Price: High to Low</option>
+                  <option value="name" className='text-black bg-[#f1f1f1]'>Name: A to Z</option>
                 </select>
               </div>
 
@@ -207,7 +207,7 @@ export default function SidebarFormDrawer() {
                 <button
                   type="button"
                   onClick={() => dispatch(closeSidebarForm())}
-                  className="glass-btn-primary flex-1"
+                  className="glass-btn-secondary p-4 flex-1"
                 >
                   Apply Filters
                 </button>
