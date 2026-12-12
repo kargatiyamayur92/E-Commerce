@@ -8,36 +8,36 @@ export default function Footer() {
   const appName = import.meta.env.VITE_APP_NAME || "AuraGlass Commerce";
 
   return (
-    <footer className="mt-16 border-t border-white/10 bg-slate-950/70 backdrop-blur-2xl">
+    <footer className="mt-16 border-t border-white/10 bg-[#0101018f] backdrop-blur-2xl">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-2">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-white">
-                <Sparkles className="h-4 w-4" />
+            <Link to="/" className="inline-flex items-center gap-3.5">
+              <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-white">
+                <img src="favicon.png" alt="E-commerce" />
               </span>
-              <span className="font-display text-lg font-bold text-white">
+              <span className="font-display text-6xl font-bold text-white">
                 {appName}
               </span>
             </Link>
 
-            <div className="mt-4 flex flex-wrap gap-2.5">
+            <div className="mt-10  flex flex-wrap gap-2.5 duration-[300ms] ">
               <button
                 type="button"
                 onClick={() => dispatch(openSidebarForm("quick-address"))}
-                className="glass-btn-secondary px-3.5 py-2 text-xs"
+                className="glass-btn-secondary px-3.5 p-5 text-xl hover:-translate-y-2"
               >
-                <MapPin className="h-3.5 w-3.5 text-cyan-300" />
+                <MapPin className="h-10 w-10 text-[#03be19]" />
                 Quick Add Address
               </button>
             </div>
           </div>
 
           <div>
-            <h4 className="font-display text-sm font-semibold uppercase tracking-wider text-slate-200">
+            <h4 className="font-display text-xl font-semibold uppercase tracking-wider text-slate-200">
               Shop
             </h4>
-            <ul className="mt-3 space-y-2 text-sm text-slate-400">
+            <ul className="mt-3 space-y-2 text-lg text-slate-400">
               <li>
                 <Link to="/" className="transition hover:text-cyan-300">
                   Home
@@ -62,10 +62,10 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-display text-sm font-semibold uppercase tracking-wider text-slate-200">
+            <h4 className="font-display text-xl font-semibold uppercase tracking-wider text-slate-200">
               Account
             </h4>
-            <ul className="mt-3 space-y-2 text-sm text-slate-400">
+            <ul className="mt-3 space-y-2 text-lg text-slate-400">
               <li>
                 <Link to="/profile" className="transition hover:text-cyan-300">
                   My Profile
@@ -96,7 +96,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xl text-slate-400 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {appName}. All rights reserved.
           </p>

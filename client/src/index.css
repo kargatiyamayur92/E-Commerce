@@ -1,6 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+@font-face {
+  font-family: neu;
+  src: url("./fonts/NeueMachina-Regular.woff2");
+}
 
 @layer base {
   html {
@@ -12,20 +16,20 @@
     background:
       radial-gradient(
         circle at 15% 15%,
-        rgba(14, 165, 233, 0.14),
+        rgba(252, 166, 60, 0.268),
         transparent 40%
       ),
       radial-gradient(
         circle at 85% 20%,
-        rgba(99, 102, 241, 0.14),
+        rgba(179, 152, 96, 0.359),
         transparent 42%
       ),
       radial-gradient(
         circle at 50% 90%,
-        rgba(20, 184, 166, 0.1),
+        rgba(209, 164, 164, 0.1),
         transparent 45%
       ),
-      #020617;
+      #ffffff;
     background-attachment: fixed;
     min-height: 100vh;
     overflow-x: hidden;
@@ -58,7 +62,7 @@
   }
 
   .glass-input {
-    @apply w-full rounded-xl bg-white/[0.06] border border-white/[0.14] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 backdrop-blur-md transition-all duration-200 focus:border-cyan-400/60 focus:bg-white/[0.1] focus:outline-none focus:ring-2 focus:ring-cyan-400/20;
+    @apply w-full rounded-xl bg-white/[0.06] border border-white/[0.14] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 backdrop-blur-md transition-all duration-200 focus:border-[#f8f8f8];
   }
 
   .glass-btn-primary {
@@ -222,4 +226,85 @@
     opacity: 0;
     transform: scale(1.7);
   }
+}
+
+/* Home page*/
+
+.WebsiteName {
+  font-family: neu;
+}
+
+header {
+  background: rgba(26, 26, 26, 0.979);
+  color: rgb(255, 255, 255);
+}
+
+.login {
+  width: max-content;
+  height: 2.7rem;
+  color: white;
+  margin-left: 1.8rem;
+  background-color: rgb(0, 147, 196);
+  padding: 0.5rem 1rem;
+  border-radius: 0.7rem;
+  font-size: 1.2rem;
+  transition: 0.6s ease;
+}
+
+.login:hover {
+  background-color: #bf490e;
+  box-shadow: 2px 3px 20px rgb(240, 240, 240);
+}
+
+.login:active {
+  scale: 1.2;
+}
+
+.explorecatalogbtn {
+  display: flex;
+  gap: 1rem;
+  justify-items: center;
+  align-items: center;
+  padding: 1rem 2rem;
+  border: 1px;
+  border-radius: 0.7rem;
+
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px); /* Safari support */
+
+  /* Border and depth */
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+
+  /* Text and layout */
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.explorecatalogbtn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.explorecatalogbtn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.card {
+  background: linear-gradient(
+    30deg,
+    rgba(55, 60, 62, 0.345),
+    rgba(175, 119, 60, 0.627)
+  );
 }

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Heart,
@@ -7,23 +7,23 @@ import {
   Star,
   Trash2,
   Send,
-} from 'lucide-react';
-import toast from 'react-hot-toast';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { fetchProductById } from '../../store/slices/productSlice';
-import { addToCart } from '../../store/slices/cartSlice';
+} from "lucide-react";
+import toast from "react-hot-toast";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { fetchProductById } from "../../store/slices/productSlice";
+import { addToCart } from "../../store/slices/cartSlice";
 import {
   addWishlistItem,
   removeWishlistItem,
-} from '../../store/slices/wishlistSlice';
-import { reviewApi } from '../../api/review.api';
-import { extractErrorMessage, formatCurrency } from '../../utils/formatters';
+} from "../../store/slices/wishlistSlice";
+import { reviewApi } from "../../api/review.api";
+import { extractErrorMessage, formatCurrency } from "../../utils/formatters";
 
 export default function ProductDetailPage() {
   const { id } = useParams();
   const dispatch = useAppDispatch();
   const { selectedProduct: product, loading } = useAppSelector(
-    (state) => state.products
+    (state) => state.products,
   );
   const { isAuthenticated, user } = useAppSelector((state) => state.auth);
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
@@ -31,7 +31,7 @@ export default function ProductDetailPage() {
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
+  const [comment, setComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
@@ -42,9 +42,7 @@ export default function ProductDetailPage() {
   }, [dispatch, id]);
 
   if (loading) {
-    return (
-      <div className="liquid-glass h-96 animate-pulse rounded-3xl p-8" />
-    );
+    return <div className="liquid-glass h-96 animate-pulse rounded-3xl p-8" />;
   }
 
   if (!product) {
@@ -58,20 +56,23 @@ export default function ProductDetailPage() {
     );
   }
 
-  const activeVariant = product.variants?.[selectedVariantIdx] || product.variants?.[0];
-  const isWishlisted = wishlistItems.some((item) => item.productId === product.id);
+  const activeVariant =
+    product.variants?.[selectedVariantIdx] || product.variants?.[0];
+  const isWishlisted = wishlistItems.some(
+    (item) => item.productId === product.id,
+  );
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      toast.error('Please sign in to add items to cart');
+      toast.error("Please sign in to add items to cart");
       return;
     }
     if (!activeVariant) return;
     try {
       await dispatch(
-        addToCart({ variantId: activeVariant.id, quantity })
+        addToCart({ variantId: activeVariant.id, quantity }),
       ).unwrap();
-      toast.success('Added to cart');
+      toast.success("Added to cart");
     } catch (err) {
       toast.error(String(err));
     }
@@ -79,16 +80,16 @@ export default function ProductDetailPage() {
 
   const handleToggleWishlist = async () => {
     if (!isAuthenticated) {
-      toast.error('Please sign in first');
+      toast.error("Please sign in first");
       return;
     }
     try {
       if (isWishlisted) {
         await dispatch(removeWishlistItem(product.id)).unwrap();
-        toast.success('Removed from wishlist');
+        toast.success("Removed from wishlist");
       } else {
         await dispatch(addWishlistItem(product.id)).unwrap();
-        toast.success('Added to wishlist');
+        toast.success("Added to wishlist");
       }
     } catch (err) {
       toast.error(String(err));
@@ -98,17 +99,17 @@ export default function ProductDetailPage() {
   const handleCreateReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAuthenticated) {
-      toast.error('Please sign in to submit a review');
+      toast.error("Please sign in to submit a review");
       return;
     }
     setSubmittingReview(true);
     try {
       await reviewApi.create({ productId: product.id, rating, comment });
-      toast.success('Review published');
-      setComment('');
+      toast.success("Review published");
+      setComment("");
       dispatch(fetchProductById(product.id));
     } catch (err) {
-      toast.error(extractErrorMessage(err, 'Could not add review'));
+      toast.error(extractErrorMessage(err, "Could not add review"));
     } finally {
       setSubmittingReview(false);
     }
@@ -117,10 +118,10 @@ export default function ProductDetailPage() {
   const handleDeleteReview = async (reviewId: number) => {
     try {
       await reviewApi.remove(reviewId);
-      toast.success('Review deleted');
+      toast.success("Review deleted");
       dispatch(fetchProductById(product.id));
     } catch (err) {
-      toast.error(extractErrorMessage(err, 'Could not delete review'));
+      toast.error(extractErrorMessage(err, "Could not delete review"));
     }
   };
 
@@ -128,9 +129,9 @@ export default function ProductDetailPage() {
     <div className="space-y-10">
       <Link
         to="/products"
-        className="inline-flex items-center gap-2 text-xs font-medium text-cyan-300 hover:underline"
+        className="hover:-translate-y-1.5 p-4 duration-[300ms] rounded-md border border-white/15 bg-white/5   hover:bg-white/10 inline-flex items-center gap-2 text-xl font-medium text-white hover:underline"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4 " />
         Back to Products
       </Link>
 
@@ -154,7 +155,7 @@ export default function ProductDetailPage() {
 
         {/* Product Details */}
         <div className="liquid-glass flex flex-col rounded-3xl p-6 sm:p-8">
-          <span className="text-xs font-semibold uppercase tracking-widest text-cyan-300">
+          <span className="text-md font-semibold uppercase tracking-widest text-[#aaff00]">
             {product.brand}
           </span>
           <h1 className="mt-2 font-display text-3xl font-bold text-white">
@@ -178,7 +179,7 @@ export default function ProductDetailPage() {
               <span className="ml-auto text-xs font-medium text-emerald-300">
                 {activeVariant.stock > 0
                   ? `${activeVariant.stock} in stock`
-                  : 'Out of stock'}
+                  : "Out of stock"}
               </span>
             </div>
           )}
@@ -196,8 +197,8 @@ export default function ProductDetailPage() {
                     onClick={() => setSelectedVariantIdx(idx)}
                     className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
                       idx === selectedVariantIdx
-                        ? 'border border-cyan-400/60 bg-cyan-500/20 text-white'
-                        : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
+                        ? "border border-cyan-400/60 bg-cyan-500/20 text-white"
+                        : "border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
                     {v.name} — {formatCurrency(v.price)}
@@ -208,7 +209,7 @@ export default function ProductDetailPage() {
           )}
 
           <div className="mt-6 flex items-center gap-3">
-            <label className="text-xs text-slate-300">Qty</label>
+            <label className="text-xl text-slate-300">Qty</label>
             <input
               type="number"
               min={1}
@@ -224,20 +225,20 @@ export default function ProductDetailPage() {
               type="button"
               onClick={handleAddToCart}
               disabled={!activeVariant || activeVariant.stock <= 0}
-              className="glass-btn-primary flex-1 py-3"
+              className="w-full bg-[#04aa3ee0] hover:bg-[#00672df9] flex justify-center gap-5 duration-[400ms] hover:-translate-y-1.5 items-center rounded-md flex-1 py-3"
             >
-              <ShoppingBag className="h-4 w-4" />
+              <ShoppingBag className="h-8 w-8" />
               Add to Cart
             </button>
             <button
               type="button"
               onClick={handleToggleWishlist}
-              className="glass-btn-secondary py-3"
+              className="glass-btn-secondary py-3 duration-[300ms] hover:-translate-y-1.5 hover:bg-pink-500 "
             >
               <Heart
-                className={`h-4 w-4 ${isWishlisted ? 'fill-rose-400 text-rose-400' : ''}`}
+                className={`h-6 w-6 ${isWishlisted ? "fill-rose-400 text-rose-400" : ""}`}
               />
-              {isWishlisted ? 'Saved' : 'Wishlist'}
+              {isWishlisted ? "Saved" : "Wishlist"}
             </button>
           </div>
         </div>
@@ -263,12 +264,12 @@ export default function ProductDetailPage() {
                         <Star
                           key={i}
                           className={`h-3.5 w-3.5 ${
-                            i < rev.rating ? 'fill-current' : 'opacity-25'
+                            i < rev.rating ? "fill-current" : "opacity-25"
                           }`}
                         />
                       ))}
                     </div>
-                    {(user?.id === rev.userId || user?.role === 'ADMIN') && (
+                    {(user?.id === rev.userId || user?.role === "ADMIN") && (
                       <button
                         type="button"
                         onClick={() => handleDeleteReview(rev.id)}
@@ -302,11 +303,15 @@ export default function ProductDetailPage() {
             <select
               value={rating}
               onChange={(e) => setRating(Number(e.target.value))}
-              className="glass-input bg-slate-900"
+              className="glass-input bg-slate-900 p-4"
             >
               {[5, 4, 3, 2, 1].map((r) => (
-                <option key={r} value={r} className='bg-transparent text-black'>
-                  {r} Star{r > 1 ? 's' : ''}
+                <option
+                  key={r}
+                  value={r}
+                  className="bg-transparent  text-black text-xl "
+                >
+                  {r} Star{r > 1 ? "s" : ""}
                 </option>
               ))}
             </select>
@@ -325,10 +330,10 @@ export default function ProductDetailPage() {
           <button
             type="submit"
             disabled={submittingReview}
-            className="glass-btn-primary w-full"
+            className="flex justify-center items-center gap-3 bg-[#04a04f] p-4 rounded-md w-full duration-[300ms] hover:-translate-y-2"
           >
             <Send className="h-4 w-4" />
-            {submittingReview ? 'Submitting...' : 'Post Review'}
+            {submittingReview ? "Submitting..." : "Post Review"}
           </button>
         </form>
       </section>

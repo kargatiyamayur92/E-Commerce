@@ -14,7 +14,7 @@ const transporter = nodemailer.createTransport({
     secure: false,
     auth: {
         user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+        pass: process.env.SMTP_PASS, 
     },
 });
 
@@ -29,24 +29,31 @@ function OTP_Count(email: string): string {
 
 const sendotpemail = async (to: string) => {
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    try {
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    const mailOption = {
-        from: process.env.SMTP_USER,
-        to: to,
-        subject: "Reset password for Ecommerce app",
-        text: `Don't share otp anyware your otp is : ${otp} 
+        const mailOption = {
+            from: process.env.SMTP_USER,
+            to: to,
+            subject: "Reset password for Ecommerce app",
+            text: `Don't share otp anyware your otp is : ${otp} 
                 This OTP valid only 1 Minut`
+        }
+        
+        let response = await transporter.sendMail(mailOption)
+       
+        await redis.set(otpkey(to), otp, 'EX', 60)
+        let otp_limit = await redis.get(OTP_Count(to))
+       
+        await redis.set(OTP_Count(to), otp_limit ? otp_limit + 1 : 1, 'EX', 600)
+
+        return response
+
+    } catch (error) {
+        if (error instanceof Error) {
+            throw new apierror(500, error.message)
+        }
     }
-
-    let response = await transporter.sendMail(mailOption)
-
-    await redis.set(otpkey(to), otp, 'EX', 60)
-    let otp_limit = await redis.get(OTP_Count(to))
-
-    await redis.set(OTP_Count(to), otp_limit ? otp_limit + 1 : 1, 'EX', 600)
-
-    return response
 
 }
 
@@ -76,7 +83,7 @@ const sendotp = AsyncHandaler(async (req, res, next) => {
         throw new apierror(401, "Your OTP limit is over")
     }
 
-    let response = await sendotpemail(email)
+    let response = await sendotpemail(String(email).trim())
 
     if (!response) {
         return res
@@ -109,14 +116,13 @@ const sendotpForregister = AsyncHandaler(async (req, res, next) => {
         throw new apierror(409, "User aleready exist")
     }
 
- 
     const otpcount = await redis.get(OTP_Count(email))
 
     if (otpcount && Number(otpcount) > Number(process.env.OTP_LIMIT)) {
         throw new apierror(401, "Your OTP limit is over")
     }
 
-    let response = await sendotpemail(email)
+    let response = await sendotpemail(String(email).trim())
 
     if (!response) {
         return res

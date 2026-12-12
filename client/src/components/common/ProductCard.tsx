@@ -1,14 +1,14 @@
-import { Heart, ShoppingBag, Star } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import type { Product } from '../../types';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { addToCart } from '../../store/slices/cartSlice';
+import { Heart, ShoppingBag, Star } from "lucide-react";
+import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import type { Product } from "../../types";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { addToCart } from "../../store/slices/cartSlice";
 import {
   addWishlistItem,
   removeWishlistItem,
-} from '../../store/slices/wishlistSlice';
-import { formatCurrency } from '../../utils/formatters';
+} from "../../store/slices/wishlistSlice";
+import { formatCurrency } from "../../utils/formatters";
 
 interface ProductCardProps {
   product: Product;
@@ -21,7 +21,9 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const primaryVariant = product.variants?.[0];
   const primaryImage = product.images?.[0]?.url;
-  const isWishlisted = wishlistItems.some((item) => item.productId === product.id);
+  const isWishlisted = wishlistItems.some(
+    (item) => item.productId === product.id,
+  );
 
   const avgRating =
     product.reviews && product.reviews.length > 0
@@ -33,16 +35,16 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      toast.error('Please sign in to add items to your cart');
+      toast.error("Please sign in to add items to your cart");
       return;
     }
     if (!primaryVariant) {
-      toast.error('Product variant unavailable');
+      toast.error("Product variant unavailable");
       return;
     }
     try {
       await dispatch(
-        addToCart({ variantId: primaryVariant.id, quantity: 1 })
+        addToCart({ variantId: primaryVariant.id, quantity: 1 }),
       ).unwrap();
       toast.success(`${product.name} added to cart`);
     } catch (err) {
@@ -52,16 +54,16 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   const handleToggleWishlist = async () => {
     if (!isAuthenticated) {
-      toast.error('Please sign in to manage your wishlist');
+      toast.error("Please sign in to manage your wishlist");
       return;
     }
     try {
       if (isWishlisted) {
         await dispatch(removeWishlistItem(product.id)).unwrap();
-        toast.success('Removed from wishlist');
+        toast.success("Removed from wishlist");
       } else {
         await dispatch(addWishlistItem(product.id)).unwrap();
-        toast.success('Saved to wishlist');
+        toast.success("Saved to wishlist");
       }
     } catch (err) {
       toast.error(String(err));
@@ -69,9 +71,9 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <div className="liquid-glass-interactive group flex flex-col overflow-hidden rounded-2xl">
+    <div className="liquid-glass-interactive group flex flex-col overflow-hidden hover:-translate-y-3 rounded-2xl">
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-900/70">
-        <Link to={`/products/${product.id}`} className="block h-full w-full">
+        <Link to={`/products/${product.id}`} className="block h-full w-full ">
           {primaryImage ? (
             <img
               src={primaryImage}
@@ -81,7 +83,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900 text-xs font-medium uppercase tracking-widest text-slate-500">
-              {product.brand || 'Product'}
+              {product.brand || "Product"}
             </div>
           )}
         </Link>
@@ -92,18 +94,20 @@ export default function ProductCard({ product }: ProductCardProps) {
           aria-label="Toggle wishlist"
           className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition ${
             isWishlisted
-              ? 'border-rose-400/50 bg-rose-500/30 text-rose-200'
-              : 'border-white/20 bg-slate-950/50 text-slate-200 hover:bg-slate-900/80'
+              ? "border-[pink] bg-rose-400 text-rose-600"
+              : "border-white/20 bg-slate-950/50 text-slate-200 hover:bg-rose-400 hover:text-rose-600"
           }`}
         >
-          <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />
+          <Heart className={`h-4 w-4 ${isWishlisted ? "fill-current" : ""}`} />
         </button>
 
-        {primaryVariant && primaryVariant.stock <= 5 && primaryVariant.stock > 0 && (
-          <span className="absolute left-3 top-3 rounded-full border border-amber-400/30 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-200 backdrop-blur-md">
-            Only {primaryVariant.stock} left
-          </span>
-        )}
+        {primaryVariant &&
+          primaryVariant.stock <= 5 &&
+          primaryVariant.stock > 0 && (
+            <span className="absolute left-3 top-3 rounded-full border border-amber-400/30 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-200 backdrop-blur-md">
+              Only {primaryVariant.stock} left
+            </span>
+          )}
       </div>
 
       <div className="flex flex-1 flex-col p-4">
@@ -133,7 +137,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div>
             <div className="font-display text-lg font-bold text-white">
-              {primaryVariant ? formatCurrency(primaryVariant.price) : 'N/A'}
+              {primaryVariant ? formatCurrency(primaryVariant.price) : "N/A"}
             </div>
             {primaryVariant?.comparePrice &&
               primaryVariant.comparePrice > primaryVariant.price && (
@@ -147,10 +151,12 @@ export default function ProductCard({ product }: ProductCardProps) {
             type="button"
             onClick={handleAddToCart}
             disabled={!primaryVariant || primaryVariant.stock <= 0}
-            className="glass-btn-primary px-3.5 py-2 text-xs"
+            className=" px-6 py-4 text-md flex items-center justify-center gap-2 bg-[#609314] rounded-md duration-[300ms] hover:-translate-y-3"
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            {primaryVariant && primaryVariant.stock > 0 ? 'Add' : 'Out of Stock'}
+            <ShoppingBag className="h-4.5 w-4.5" />
+            {primaryVariant && primaryVariant.stock > 0
+              ? "Add"
+              : "Out of Stock"}
           </button>
         </div>
       </div>

@@ -68,11 +68,11 @@ export default function ProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-white">
+          <h1 className="font-display text-4xl font-bold text-white">
             All Products
           </h1>
-          <p className="text-xs text-slate-400">
-            Showing {filteredProducts.length} product(s)
+          <p className="text-md text-white">
+            Showing {filteredProducts.length} products
           </p>
         </div>
 
@@ -86,9 +86,9 @@ export default function ProductsPage() {
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-4">
+      <div className="grid gap-6 lg:grid-cols-4 ">
         {/* Attractive Persistent Sidebar Form (Desktop) */}
-        <aside className="liquid-glass hidden h-fit rounded-2xl p-5 lg:sticky lg:top-24 lg:block">
+        <aside className="liquid-glass hidden h-fit w-fit rounded-2xl p-5 -ml-20  lg:sticky lg:top-24 lg:block">
           <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
             <h2 className="font-display text-base font-semibold text-white">
               Filter Products
@@ -96,9 +96,9 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={() => dispatch(resetFilters())}
-              className="inline-flex items-center gap-1 text-xs text-cyan-300 hover:underline"
+              className="inline-flex items-center text-md gap-1  text-cyan-300 hover:underline"
             >
-              <RotateCcw className="h-3 w-3" />
+              <RotateCcw className="h-4 w-4" />
               Reset
             </button>
           </div>
@@ -120,14 +120,14 @@ export default function ProductsPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-xs font-medium text-slate-300">
+              <label className="mb-2 block text-lg font-medium text-slate-300">
                 Categories
               </label>
-              <div className="space-y-1.5">
+              <div className=" flex-col space-y-2 ">
                 <button
                   type="button"
                   onClick={() => dispatch(setSelectedCategoryId(null))}
-                  className={`w-full rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                  className={`w-full rounded-xl px-3 py-2 text-left text-md font-medium transition ${
                     selectedCategoryId === null
                       ? "border border-cyan-400/50 bg-cyan-500/20 text-cyan-100"
                       : "text-slate-300 hover:bg-white/10"
@@ -140,7 +140,7 @@ export default function ProductsPage() {
                     key={cat.id}
                     type="button"
                     onClick={() => dispatch(setSelectedCategoryId(cat.id))}
-                    className={`w-full rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                    className={`w-full rounded-xl px-3 py-2 text-left text-md font-medium transition  ${
                       selectedCategoryId === cat.id
                         ? "border border-cyan-400/50 bg-cyan-500/20 text-cyan-100"
                         : "text-slate-300 hover:bg-white/10"
@@ -153,7 +153,7 @@ export default function ProductsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label className="mb-1.5 block text-lg font-medium text-slate-300">
                 Sort Order
               </label>
               <select
@@ -169,12 +169,23 @@ export default function ProductsPage() {
                     ),
                   )
                 }
-                className="glass-input bg-slate-900"
+                className="glass-input bg-slate-900 p-4 text-md"
               >
-                <option value="featured" className="bg-transparent text-black">Featured</option>
-                <option value="price-asc" className="bg-transparent text-black">Price: Low to High</option>
-                <option value="price-desc" className="bg-transparent text-black">Price: High to Low</option>
-                <option value="name" className="bg-transparent text-black">Name: A–Z</option>
+                <option value="featured" className="bg-transparent text-white">
+                  Featured
+                </option>
+                <option value="price-asc" className="bg-transparent text-white">
+                  Price: Low to High
+                </option>
+                <option
+                  value="price-desc"
+                  className="bg-transparent text-white"
+                >
+                  Price: High to Low
+                </option>
+                <option value="name" className="bg-transparent text-white">
+                  Name: A–Z
+                </option>
               </select>
             </div>
           </div>
