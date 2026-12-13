@@ -45,7 +45,7 @@ export default function OrderDetailPage() {
         <div>
           <Link
             to="/my-orders"
-            className="inline-flex items-center gap-1.5 text-xs text-cyan-300 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xl glass-btn-secondary text-white hover:-translate-y-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to My Orders
@@ -61,7 +61,7 @@ export default function OrderDetailPage() {
             downloadOrderInvoicePdf(order);
             toast.success('PDF Invoice downloaded');
           }}
-          className="glass-btn-primary"
+          className="glass-btn-secondary p-4"
         >
           <FileDown className="h-4 w-4" />
           Download PDF Invoice

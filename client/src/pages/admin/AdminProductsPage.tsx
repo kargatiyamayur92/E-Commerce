@@ -195,7 +195,7 @@ export default function AdminProductsPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="glass-btn-primary w-full"
+            className="glass-btn-secondary hover:bg-[green] w-full"
           >
             {submitting ? 'Creating...' : 'Create Product'}
           </button>

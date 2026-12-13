@@ -79,7 +79,7 @@ export default function AdminCategoriesPage() {
             onChange={(e) => setDescription(e.target.value)}
             className="glass-input"
           />
-          <button type="submit" disabled={saving} className="glass-btn-primary w-full">
+          <button type="submit" disabled={saving} className="glass-btn-secondary hover:bg-[green] w-full">
             {saving ? 'Saving...' : 'Create Category'}
           </button>
         </form>

@@ -1,16 +1,16 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { MapPin, Tag, CreditCard, Plus } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { clearUserCart, fetchCart } from '../../store/slices/cartSlice';
-import { openSidebarForm } from '../../store/slices/uiSlice';
-import { addressApi } from '../../api/address.api';
-import { couponApi } from '../../api/coupon.api';
-import { orderApi } from '../../api/order.api';
-import type { Address, Coupon } from '../../types';
-import { extractErrorMessage, formatCurrency } from '../../utils/formatters';
-import FakePaymentModal from '../../components/common/FakePaymentModal';
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { MapPin, Tag, CreditCard, Plus } from "lucide-react";
+import toast from "react-hot-toast";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { clearUserCart, fetchCart } from "../../store/slices/cartSlice";
+import { openSidebarForm } from "../../store/slices/uiSlice";
+import { addressApi } from "../../api/address.api";
+import { couponApi } from "../../api/coupon.api";
+import { orderApi } from "../../api/order.api";
+import type { Address, Coupon } from "../../types";
+import { extractErrorMessage, formatCurrency } from "../../utils/formatters";
+import FakePaymentModal from "../../components/common/FakePaymentModal";
 
 export default function CheckoutPage() {
   const dispatch = useAppDispatch();
@@ -18,18 +18,20 @@ export default function CheckoutPage() {
   const { items } = useAppSelector((state) => state.cart);
 
   const [addresses, setAddresses] = useState<Address[]>([]);
-  const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
+  const [selectedAddressId, setSelectedAddressId] = useState<number | null>(
+    null,
+  );
   const [shipping, setShipping] = useState({
-    shippingName: '',
-    shippingMobile: '',
-    shippingAddress: '',
-    shippingCity: '',
-    shippingState: '',
-    shippingPostalCode: '',
-    shippingCountry: 'India',
+    shippingName: "",
+    shippingMobile: "",
+    shippingAddress: "",
+    shippingCity: "",
+    shippingState: "",
+    shippingPostalCode: "",
+    shippingCountry: "India",
   });
 
-  const [couponInput, setCouponInput] = useState('');
+  const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [placingOrder, setPlacingOrder] = useState(false);
 
@@ -38,7 +40,7 @@ export default function CheckoutPage() {
     orderId: number;
     orderNumber: string;
     amount: number;
-  }>({ open: false, orderId: 0, orderNumber: '', amount: 0 });
+  }>({ open: false, orderId: 0, orderNumber: "", amount: 0 });
 
   useEffect(() => {
     dispatch(fetchCart());
@@ -68,15 +70,14 @@ export default function CheckoutPage() {
 
   const subtotal = items.reduce(
     (sum, item) => sum + Number(item.variant?.price ?? 0) * item.quantity,
-    0
+    0,
   );
   const tax = subtotal * 0.18;
-  const shippingCharge =
-    subtotal <= 1000 ? 0 : subtotal <= 50000 ? 500 : 1000;
+  const shippingCharge = subtotal <= 1000 ? 0 : subtotal <= 50000 ? 500 : 1000;
 
   let discount = 0;
   if (appliedCoupon) {
-    if (appliedCoupon.discountType === 'PERCENTAGE') {
+    if (appliedCoupon.discountType === "PERCENTAGE") {
       discount = (subtotal * appliedCoupon.discountValue) / 100;
       if (appliedCoupon.maxDiscount && discount > appliedCoupon.maxDiscount) {
         discount = appliedCoupon.maxDiscount;
@@ -107,14 +108,14 @@ export default function CheckoutPage() {
       setAppliedCoupon(res.data.data);
       toast.success(`Coupon ${res.data.data.code} applied!`);
     } catch (err) {
-      toast.error(extractErrorMessage(err, 'Invalid coupon code'));
+      toast.error(extractErrorMessage(err, "Invalid coupon code"));
     }
   };
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) {
-      toast.error('Your cart is empty');
+      toast.error("Your cart is empty");
       return;
     }
 
@@ -130,7 +131,9 @@ export default function CheckoutPage() {
       });
 
       const createdOrder = res.data.data.Order;
-      toast.success(`Order ${createdOrder.orderNumber} created! Proceed to payment.`);
+      toast.success(
+        `Order ${createdOrder.orderNumber} created! Proceed to payment.`,
+      );
 
       setPaymentModal({
         open: true,
@@ -139,7 +142,7 @@ export default function CheckoutPage() {
         amount: createdOrder.totalAmount,
       });
     } catch (err) {
-      toast.error(extractErrorMessage(err, 'Checkout failed'));
+      toast.error(extractErrorMessage(err, "Checkout failed"));
     } finally {
       setPlacingOrder(false);
     }
@@ -152,16 +155,16 @@ export default function CheckoutPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <form onSubmit={handlePlaceOrder} className="space-y-6 lg:col-span-2">
           {/* Saved Addresses */}
-          <div className="liquid-glass rounded-3xl p-6">
+          <div className="liquid-glass rounded-lg p-6">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-white">
+              <h2 className="flex items-center gap-2  font-display text-xl font-semibold text-white">
                 <MapPin className="h-5 w-5 text-cyan-300" />
                 Shipping Details
               </h2>
               <button
                 type="button"
-                onClick={() => dispatch(openSidebarForm('quick-address'))}
-                className="glass-btn-secondary px-3 py-1.5 text-xs"
+                onClick={() => dispatch(openSidebarForm("quick-address"))}
+                className="glass-btn-secondary px-4  py-3.5 text-sm"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Quick Add
@@ -177,8 +180,8 @@ export default function CheckoutPage() {
                     onClick={() => handleSelectAddress(addr)}
                     className={`rounded-2xl border p-3.5 text-left text-xs transition ${
                       selectedAddressId === addr.id
-                        ? 'border-cyan-400/60 bg-cyan-500/15 text-white'
-                        : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10'
+                        ? "border-cyan-400/60 bg-cyan-500/15 text-white"
+                        : "border-white/12 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
                     <p className="font-semibold text-white">{addr.fullName}</p>
@@ -193,7 +196,9 @@ export default function CheckoutPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Full Name</label>
+                <label className="mb-1 block text-xs text-slate-300">
+                  Full Name
+                </label>
                 <input
                   required
                   value={shipping.shippingName}
@@ -204,7 +209,9 @@ export default function CheckoutPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Mobile</label>
+                <label className="mb-1 block text-xs text-slate-300">
+                  Mobile
+                </label>
                 <input
                   required
                   value={shipping.shippingMobile}
@@ -215,18 +222,25 @@ export default function CheckoutPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs text-slate-300">Address</label>
+                <label className="mb-1 block text-xs text-slate-300">
+                  Address
+                </label>
                 <input
                   required
                   value={shipping.shippingAddress}
                   onChange={(e) =>
-                    setShipping({ ...shipping, shippingAddress: e.target.value })
+                    setShipping({
+                      ...shipping,
+                      shippingAddress: e.target.value,
+                    })
                   }
                   className="glass-input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">City</label>
+                <label className="mb-1 block text-xs text-slate-300">
+                  City
+                </label>
                 <input
                   required
                   value={shipping.shippingCity}
@@ -237,7 +251,9 @@ export default function CheckoutPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">State</label>
+                <label className="mb-1 block text-xs text-slate-300">
+                  State
+                </label>
                 <input
                   required
                   value={shipping.shippingState}
@@ -248,23 +264,33 @@ export default function CheckoutPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Postal Code</label>
+                <label className="mb-1 block text-xs text-slate-300">
+                  Postal Code
+                </label>
                 <input
                   required
                   value={shipping.shippingPostalCode}
                   onChange={(e) =>
-                    setShipping({ ...shipping, shippingPostalCode: e.target.value })
+                    setShipping({
+                      ...shipping,
+                      shippingPostalCode: e.target.value,
+                    })
                   }
                   className="glass-input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Country</label>
+                <label className="mb-1 block text-xs text-slate-300">
+                  Country
+                </label>
                 <input
                   required
                   value={shipping.shippingCountry}
                   onChange={(e) =>
-                    setShipping({ ...shipping, shippingCountry: e.target.value })
+                    setShipping({
+                      ...shipping,
+                      shippingCountry: e.target.value,
+                    })
                   }
                   className="glass-input"
                 />
@@ -275,12 +301,12 @@ export default function CheckoutPage() {
           <button
             type="submit"
             disabled={placingOrder || items.length === 0}
-            className="glass-btn-primary w-full py-3.5 text-base"
+            className="flex items-center justify-center bg-[#ffffff29] rounded-md gap-4 duration-[400ms] hover:bg-[#0b8b0b] w-full py-3.5 text-base"
           >
             <CreditCard className="h-5 w-5" />
             {placingOrder
-              ? 'Creating Order...'
-              : `Continue to Fake Payment (${formatCurrency(grandTotal)})`}
+              ? "Creating Order..."
+              : `Continue to Payment (${formatCurrency(grandTotal)})`}
           </button>
         </form>
 
@@ -308,7 +334,10 @@ export default function CheckoutPage() {
             </div>
             {appliedCoupon && (
               <p className="text-xs text-emerald-300">
-                Applied: <span className="font-mono font-bold">{appliedCoupon.code}</span>
+                Applied:{" "}
+                <span className="font-mono font-bold">
+                  {appliedCoupon.code}
+                </span>
               </p>
             )}
           </div>
@@ -327,7 +356,9 @@ export default function CheckoutPage() {
             </div>
             <div className="flex justify-between text-slate-300">
               <span>Shipping</span>
-              <span>{shippingCharge === 0 ? 'Free' : formatCurrency(shippingCharge)}</span>
+              <span>
+                {shippingCharge === 0 ? "Free" : formatCurrency(shippingCharge)}
+              </span>
             </div>
             {discount > 0 && (
               <div className="flex justify-between text-emerald-300">
@@ -337,7 +368,9 @@ export default function CheckoutPage() {
             )}
             <div className="flex justify-between border-t border-white/10 pt-3 font-display text-lg font-bold text-white">
               <span>Grand Total</span>
-              <span className="text-cyan-300">{formatCurrency(grandTotal)}</span>
+              <span className="text-cyan-300">
+                {formatCurrency(grandTotal)}
+              </span>
             </div>
           </div>
         </div>
@@ -353,7 +386,7 @@ export default function CheckoutPage() {
         onSuccess={() => {
           setPaymentModal((prev) => ({ ...prev, open: false }));
           dispatch(clearUserCart());
-          navigate('/my-orders');
+          navigate("/my-orders");
         }}
       />
     </div>

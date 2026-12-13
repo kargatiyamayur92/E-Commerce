@@ -159,7 +159,7 @@ export default function AdminCouponsPage() {
               className="glass-input"
             />
           </div>
-          <button type="submit" className="glass-btn-primary w-full">
+          <button type="submit" className="glass-btn-secondary hover:bg-[green]  w-full">
             Save Coupon
           </button>
         </form>

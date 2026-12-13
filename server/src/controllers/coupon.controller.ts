@@ -127,11 +127,12 @@ const validateCoupon = AsyncHandaler(async (req, res) => {
         throw new apierror(404, "Invalid coupon code")
     }
 
+    if (coupon.usedCount >= Number(coupon.usageLimit)) {
+        throw new apierror(409, "Coupon code limit exit")
+    }
 
-    if (
-        (coupon.usedCount >= Number(coupon.usageLimit)) || (Number(coupon.expiresAt) < Date.now())
-    ) {
-        throw new apierror(409, "Coupon code is not applied because you not apply all term and condition")
+    if (Number(coupon.expiresAt) < Date.now()) {
+        throw new apierror(409, "Coupon code is expired")
     }
 
     if (orderAmount < Number(coupon.minOrderAmount)) {

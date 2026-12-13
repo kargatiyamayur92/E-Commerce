@@ -137,8 +137,8 @@ export default function ProductDetailPage() {
 
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Image Showcase */}
-        <div className="liquid-glass overflow-hidden rounded-3xl p-4">
-          <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-900">
+        <div className="liquid-glass overflow-hidden rounded-3xl  p-1 hover:-translate-y-3 duration-[400ms]">
+          <div className="overflow-hidden rounded-2xl bg-slate-900">
             {product.images?.[0]?.url ? (
               <img
                 src={product.images[0].url}
@@ -154,7 +154,7 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Product Details */}
-        <div className="liquid-glass flex flex-col rounded-3xl p-6 sm:p-8">
+        <div className="liquid-glass flex flex-col rounded-3xl p-6 sm:p-8 h-max ">
           <span className="text-md font-semibold uppercase tracking-widest text-[#aaff00]">
             {product.brand}
           </span>

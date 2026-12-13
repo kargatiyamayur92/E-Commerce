@@ -70,7 +70,7 @@ export default function UserImageSection() {
                 className="h-full w-full rounded-2xl object-cover"
               />
             ) : (
-              <UserIcon className="h-10 w-10 text-cyan-300" />
+              <UserIcon className="h-10 w-10 text-[#ffffff]" />
             )}
           </div>
 

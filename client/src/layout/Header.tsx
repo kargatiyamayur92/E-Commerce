@@ -52,7 +52,7 @@ export default function Header() {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `px-3.5 text-[1.2rem]  w-max transition rounded-md hover:shadow-[2px_3px_20px_rgb(250,250,250)] hover:text-white hover:-translate-y-1.5 ${
+    `px-3.5 py-3 text-[1.2rem]  w-max transition rounded-md hover:shadow-[2px_3px_20px_rgb(250,250,250)] hover:text-white hover:-translate-y-1.5 ${
       isActive ? "text-[#bf3e0e] " : "text-white"
     }`;
 
@@ -146,7 +146,7 @@ export default function Header() {
           <Link
             to="/cart"
             aria-label="Cart"
-            className="hover:-translate-y-1.5  relative rounded-xl border-white border-2  p-2 text-white transition hover:shadow-[2px_3px_20px_rgb(250,250,250)] hover:bg-[#ddff00] "
+            className="hover:-translate-y-1.5  relative rounded-xl border-white border-2  p-2 text-white transition hover:shadow-[2px_3px_20px_rgb(250,250,250)] hover:bg-[#afca00] "
           >
             <ShoppingBag className="h-5 w-5" />
             {cartCount > 0 && (
@@ -160,7 +160,7 @@ export default function Header() {
             <div className="hidden items-center gap-2 sm:flex ">
               <Link
                 to="/profile"
-                className=" hover:-translate-y-1.5  flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-medium text-slate-200 transition hover:bg-white/15"
+                className=" hover:-translate-y-1.5  flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-medium text-slate-200 transition hover:bg-white/15 hover:shadow-[2px_3px_20px_rgb(250,250,250)]"
               >
                 <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-lg bg-cyan-500/20 text-cyan-300">
                   {userAvatar ? (
@@ -179,7 +179,7 @@ export default function Header() {
                 type="button"
                 onClick={handleLogout}
                 title="Sign out"
-                className=" hover:-translate-y-1.5  hover:bg-[#d30101] rounded-xl border border-white/15 bg-white/5 p-2 text-slate-300 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200"
+                className=" hover:-translate-y-1.5  hover:bg-[#d30101] rounded-xl border border-white/15 bg-white/5 p-2 text-slate-300 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200 hover:shadow-[2px_3px_20px_rgb(250,250,250)]"
               >
                 <LogOut className="h-4 w-4" />
               </button>

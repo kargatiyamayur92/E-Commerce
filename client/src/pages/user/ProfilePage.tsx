@@ -135,7 +135,7 @@ export default function ProfilePage() {
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <button type="submit" disabled={saving} className="glass-btn-primary">
+            <button type="submit" disabled={saving} className="glass-btn-secondary p-4 ">
               <Save className="h-4 w-4" />
               {saving ? 'Saving...' : 'Save Changes'}
             </button>
@@ -185,7 +185,7 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={() => dispatch(openSidebarForm('quick-address'))}
-            className="glass-btn-primary px-3.5 py-2 text-xs"
+            className="glass-btn-secondary px-5.5 py-2 text-lg"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Address

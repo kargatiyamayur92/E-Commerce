@@ -91,9 +91,9 @@ export default function FakePaymentModal({
       <div className="liquid-glass-strong relative z-10 w-full max-w-lg rounded-3xl p-6 shadow-2xl">
         <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
+            <span className="inline-flex items-center gap-1.5 rounded-md border  border-cyan-400/30 bg-cyan-500/15 px-2 py-3 text-md font-medium text-cyan-300">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Simulated Test Payment Gateway
+              Payment Gateway
             </span>
             <h3 className="mt-1.5 font-display text-xl font-bold text-white">
               Complete Payment
@@ -235,7 +235,7 @@ export default function FakePaymentModal({
             <button
               type="submit"
               disabled={processing}
-              className="glass-btn-primary w-full py-3"
+              className="glass-btn-secondary w-full py-3 duration-[300ms] hover:bg-[green]"
             >
               {processing
                 ? 'Processing Simulated Payment...'

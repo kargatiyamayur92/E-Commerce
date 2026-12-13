@@ -83,7 +83,7 @@ export default function AdminOrdersPage() {
                     className="glass-input max-w-[150px] bg-slate-900 py-1.5 text-xs"
                   >
                     {STATUS_OPTIONS.map((st) => (
-                      <option key={st} value={st} className='bg-transparent text-black' >
+                      <option key={st} value={st} className='bg-transparent text-black bg-white' >
                         {st}
                       </option>
                     ))}

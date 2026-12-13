@@ -19,7 +19,7 @@ export default function NotFoundPage() {
           requires a valid encrypted route.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link to="/" className="glass-btn-primary">
+          <Link to="/" className="glass-btn-secondary p-4">
             <Home className="h-4 w-4" />
             Back to Home
           </Link>

@@ -1,15 +1,15 @@
-import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag, Trash2 } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Heart, ShoppingBag, Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import {
   clearUserWishlist,
   fetchWishlist,
   removeWishlistItem,
-} from '../../store/slices/wishlistSlice';
-import { addToCart } from '../../store/slices/cartSlice';
-import { formatCurrency } from '../../utils/formatters';
+} from "../../store/slices/wishlistSlice";
+import { addToCart } from "../../store/slices/cartSlice";
+import { formatCurrency } from "../../utils/formatters";
 
 export default function WishlistPage() {
   const dispatch = useAppDispatch();
@@ -21,13 +21,13 @@ export default function WishlistPage() {
 
   const handleMoveToCart = async (productId: number, variantId?: number) => {
     if (!variantId) {
-      toast.error('Product variant unavailable');
+      toast.error("Product variant unavailable");
       return;
     }
     try {
       await dispatch(addToCart({ variantId, quantity: 1 })).unwrap();
       await dispatch(removeWishlistItem(productId)).unwrap();
-      toast.success('Moved to cart');
+      toast.success("Moved to cart");
     } catch (err) {
       toast.error(String(err));
     }
@@ -36,7 +36,7 @@ export default function WishlistPage() {
   const handleRemove = async (productId: number) => {
     try {
       await dispatch(removeWishlistItem(productId)).unwrap();
-      toast.success('Removed from wishlist');
+      toast.success("Removed from wishlist");
     } catch (err) {
       toast.error(String(err));
     }
@@ -45,7 +45,7 @@ export default function WishlistPage() {
   const handleClear = async () => {
     try {
       await dispatch(clearUserWishlist()).unwrap();
-      toast.success('Wishlist cleared');
+      toast.success("Wishlist cleared");
     } catch (err) {
       toast.error(String(err));
     }
@@ -58,7 +58,11 @@ export default function WishlistPage() {
           My Wishlist
         </h1>
         {items.length > 0 && (
-          <button type="button" onClick={handleClear} className="glass-btn-danger text-xs">
+          <button
+            type="button"
+            onClick={handleClear}
+            className="glass-btn-danger text-xl px-5 py-3 hover:-translate-y-3 duration-[400ms]"
+          >
             <Trash2 className="h-3.5 w-3.5" />
             Clear Wishlist
           </button>
@@ -68,11 +72,14 @@ export default function WishlistPage() {
       {loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="liquid-glass h-72 animate-pulse rounded-2xl" />
+            <div
+              key={i}
+              className="liquid-glass h-72 animate-pulse rounded-2xl"
+            />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="liquid-glass rounded-3xl p-12 text-center">
+        <div className="rounded-3xl p-12 text-center">
           <Heart className="mx-auto h-12 w-12 text-slate-500" />
           <h2 className="mt-4 font-display text-xl font-semibold text-white">
             Your wishlist is empty
@@ -80,7 +87,10 @@ export default function WishlistPage() {
           <p className="mt-1 text-sm text-slate-400">
             Save products you love to revisit them anytime.
           </p>
-          <Link to="/products" className="glass-btn-primary mt-6">
+          <Link
+            to="/products"
+            className="glass-btn-secondary p-4 hover:-translate-y-3 duration-[300ms] mt-6"
+          >
             Explore Products
           </Link>
         </div>
@@ -122,13 +132,13 @@ export default function WishlistPage() {
                     {product.name}
                   </Link>
                   <p className="mt-2 font-display text-lg font-bold text-white">
-                    {variant ? formatCurrency(variant.price) : 'N/A'}
+                    {variant ? formatCurrency(variant.price) : "N/A"}
                   </p>
                   <div className="mt-auto flex gap-2 pt-4">
                     <button
                       type="button"
                       onClick={() => handleMoveToCart(product.id, variant?.id)}
-                      className="glass-btn-primary flex-1 px-3 py-2 text-xs"
+                      className="glass-btn-secondary hover:bg-[#014d17] flex-1 px-3 py-2 text-lg"
                     >
                       <ShoppingBag className="h-3.5 w-3.5" />
                       Move to Cart

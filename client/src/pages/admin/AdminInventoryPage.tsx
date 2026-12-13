@@ -91,12 +91,12 @@ export default function AdminInventoryPage() {
                         onChange={(e) =>
                           setStockDrafts({ ...stockDrafts, [v.id]: e.target.value })
                         }
-                        className="glass-input w-20 py-1 text-center text-xs"
+                        className="glass-input w-20 p-2 text-center text-sm"
                       />
                       <button
                         type="button"
                         onClick={() => handleUpdateStock(v.id)}
-                        className="glass-btn-primary px-3 py-1.5 text-xs"
+                        className="glass-btn-secondary p-2 text-sm"
                       >
                         Save
                       </button>

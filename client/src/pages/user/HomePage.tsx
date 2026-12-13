@@ -92,7 +92,7 @@ export default function HomePage() {
           return (
             <div
               key={item.title}
-              className="card border-2 border-[#00000042] rounded-2xl p-5"
+              className="card border-2 border-[#00000042] rounded-2xl p-5 duration-[300ms] hover:-translate-y-10 cursor-none"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
                 <Icon className="h-5 w-5" />

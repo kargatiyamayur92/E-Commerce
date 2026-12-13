@@ -76,9 +76,6 @@ export default function MyOrdersPage() {
           <h1 className="font-display text-3xl font-bold text-white">
             My Orders
           </h1>
-          <p className="text-xs text-slate-400">
-            Track shipments, generate invoices, and manage order PDFs
-          </p>
         </div>
         <Link to="/products" className="glass-btn-secondary text-xs">
           Continue Shopping
@@ -169,7 +166,7 @@ export default function MyOrdersPage() {
                       downloadOrderInvoicePdf(order);
                       toast.success(`Downloaded Invoice-${order.orderNumber}.pdf`);
                     }}
-                    className="glass-btn-primary px-3.5 py-2 text-xs"
+                    className="glass-btn-secondary px-3 py-3 text-md"
                   >
                     <FileDown className="h-3.5 w-3.5" />
                     Download PDF Invoice
@@ -178,7 +175,7 @@ export default function MyOrdersPage() {
                   <button
                     type="button"
                     onClick={() => handlePreviewInvoice(order)}
-                    className="glass-btn-secondary px-3.5 py-2 text-xs"
+                    className="glass-btn-secondary p-3 text-md"
                   >
                     <Eye className="h-3.5 w-3.5 text-cyan-300" />
                     Preview PDF
@@ -186,7 +183,7 @@ export default function MyOrdersPage() {
 
                   <Link
                     to={`/orders/${order.id}`}
-                    className="glass-btn-secondary px-3.5 py-2 text-xs"
+                    className="glass-btn-secondary p-3 text-md"
                   >
                     View Details
                   </Link>
