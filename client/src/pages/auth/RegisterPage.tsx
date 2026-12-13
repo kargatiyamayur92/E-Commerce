@@ -152,10 +152,6 @@ export default function RegisterPage() {
           <h1 className="font-display text-2xl font-bold text-white">
             Create Account
           </h1>
-
-          <p className="mt-1 text-sm text-slate-400">
-            Join AuraGlass Commerce in seconds
-          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -168,7 +164,7 @@ export default function RegisterPage() {
                 onClick={() => setForm({ ...form, role: r })}
                 className={`rounded-lg py-2 text-xs font-semibold transition ${
                   form.role === r
-                    ? "bg-gradient-to-r from-cyan-500 to-indigo-500 text-white shadow"
+                    ? "glass-btn-secondary bg-[#132a39] text-white shadow"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -326,7 +322,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading || !otpSent}
-            className="glass-btn-primary flex w-full items-center justify-center gap-2 py-3 disabled:cursor-not-allowed disabled:opacity-50"
+            className="glass-btn-secondary bg-[#01c92fee] text-white flex w-full items-center justify-center gap-2 py-3 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <UserPlus className="h-4 w-4" />
 

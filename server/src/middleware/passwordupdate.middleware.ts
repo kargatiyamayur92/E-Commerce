@@ -14,7 +14,7 @@ const transporter = nodemailer.createTransport({
     secure: false,
     auth: {
         user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS, 
+        pass: process.env.SMTP_PASS,
     },
 });
 
@@ -39,12 +39,12 @@ const sendotpemail = async (to: string) => {
             text: `Don't share otp anyware your otp is : ${otp} 
                 This OTP valid only 1 Minut`
         }
-        
+
         let response = await transporter.sendMail(mailOption)
-       
+
         await redis.set(otpkey(to), otp, 'EX', 60)
         let otp_limit = await redis.get(OTP_Count(to))
-       
+
         await redis.set(OTP_Count(to), otp_limit ? otp_limit + 1 : 1, 'EX', 600)
 
         return response

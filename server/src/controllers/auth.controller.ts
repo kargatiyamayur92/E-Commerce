@@ -6,6 +6,7 @@ import prisma from '../config/index.js'
 import apiresponse from "../utils/apiresponse.js";
 import jwt from 'jsonwebtoken'
 import nodemailer from "nodemailer";
+import { Redis } from "ioredis";
 
 const cookie_option = {
   httpOnly: true,
@@ -15,6 +16,17 @@ const cookie_option = {
 
 }
 
+function Login_Count(email: string): string {
+  return `Login_count:${email}`
+}
+
+function formatTime(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+}
+const redis = new Redis('redis://localhost:6379')
 
 const generateAccesstoken = async (id: number) => {
 
@@ -103,9 +115,14 @@ const register = AsyncHandaler(async (req: Request, res: Response) => {
 const login = AsyncHandaler(async (req: Request, res: Response) => {
 
   const { mobileOremail, password, role } = req.body
-  let isAdmin = false
-  if (role === "ADMIN") {
-    isAdmin = true
+
+  let Attempt = await redis.get(Login_Count(mobileOremail));
+
+  console.log(Attempt)
+
+  if (Number(Attempt) > Number(process.env.LOGIN_ATTEMPT)) {
+    let ttl = await redis.ttl(Login_Count(mobileOremail))
+    throw new apierror(401, `You cross your login attempts, try after ${formatTime(ttl)} minuts`)
   }
 
   if (
@@ -136,6 +153,15 @@ const login = AsyncHandaler(async (req: Request, res: Response) => {
   let compair = await bcrypt.compare(password, user.password)
 
   if (!compair) {
+
+    let Login_Attempt = await redis.get(Login_Count(mobileOremail))
+
+    await redis.set(Login_Count(mobileOremail), Number(Login_Attempt) ? Number(Login_Attempt) + 1 : 1, 'EX', 600)
+
+    if (Number(Login_Attempt) >= 3) {
+      throw new apierror(401, `you have only ${Number(Number(process.env.Login_Attempt) - Number(Login_Attempt))} attempt`)
+    }
+
     throw new apierror(401, "Unauthorised access")
   }
 
@@ -145,6 +171,7 @@ const login = AsyncHandaler(async (req: Request, res: Response) => {
     throw new apierror(500, "Accesstoken create un-successful")
   }
 
+  await redis.set(Login_Count(mobileOremail), 0)
   res
     .status(200)
     .cookie("ACCESS_TOKEN", access_token, cookie_option)

@@ -61,7 +61,7 @@ export default function LoginPage() {
                 onClick={() => setRole(r)}
                 className={`rounded-lg py-2 text-xs font-semibold transition ${
                   role === r
-                    ? 'bg-gradient-to-r from-cyan-500 to-indigo-500 text-white shadow'
+                    ? 'glass-btn-secondary bg-[#454542] text-white shadow'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -114,7 +114,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="glass-btn-primary w-full py-3"
+            className="glass-btn-secondary bg-[green] w-full py-3"
           >
             <LogIn className="h-4 w-4" />
             {loading ? 'Signing in...' : 'Sign In'}
