@@ -62,7 +62,7 @@
   }
 
   .glass-input {
-    @apply w-full rounded-xl bg-white/[0.06] border border-white/[0.14] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 backdrop-blur-md transition-all duration-200 focus:border-[#f8f8f8];
+    @apply w-full rounded-xl bg-white/[0.06] border border-white/[0.14] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-400  transition-all duration-200 focus:border-[#f8f8f8];
   }
 
   .glass-btn-primary {
@@ -228,6 +228,29 @@
   }
 }
 
+/**
+* Input
+*/
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  /* Replace #1e293b with your exact input background color */
+  -webkit-box-shadow: 0 0 0 1000px #00000000 inset !important;
+
+  /* Replace #ffffff with your exact input text color */
+  -webkit-text-fill-color: #ffffff !important;
+
+  /* Optional: prevents a brief white flash during transition */
+  transition: background-color 5000s ease-in-out 0s;
+}
+::selection,
+input::selection,
+textarea::selection {
+  background-color: #2563eb !important; /* Your custom highlight bg */
+  color: #ffffff !important; /* Your custom text color */
+}
+
 /* Home page*/
 
 .WebsiteName {
@@ -244,7 +267,7 @@ header {
   height: 2.7rem;
   color: white;
   margin-left: 1.8rem;
-  background-color: rgb(0, 147, 196);
+  background-color: #2563eb;
   padding: 0.5rem 1rem;
   border-radius: 0.7rem;
   font-size: 1.2rem;

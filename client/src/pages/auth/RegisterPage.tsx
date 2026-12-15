@@ -164,7 +164,7 @@ export default function RegisterPage() {
                 onClick={() => setForm({ ...form, role: r })}
                 className={`rounded-lg py-2 text-xs font-semibold transition ${
                   form.role === r
-                    ? "glass-btn-secondary bg-[#132a39] text-white shadow"
+                    ? "glass-btn-secondary bg-[#2563EB] hover:bg-[#2563EB] text-white shadow"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -200,7 +200,7 @@ export default function RegisterPage() {
                 type="email"
                 value={form.email}
                 onChange={(e) => handleEmailChange(e.target.value)}
-                placeholder="you@gmail.com"
+                placeholder="Email"
                 className="glass-input min-w-0 flex-1"
               />
 
@@ -277,7 +277,7 @@ export default function RegisterPage() {
               type="tel"
               value={form.mobile}
               onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-              placeholder="1234567890"
+              placeholder="Mobile Number"
               className="glass-input"
             />
           </div>
@@ -301,7 +301,7 @@ export default function RegisterPage() {
           {/* Admin Secret */}
           {form.role === "ADMIN" && (
             <div>
-              <label className="mb-1 block text-xs text-cyan-300">
+              <label className="mb-1 block text-sm text-[#fff] ">
                 Admin Registration Secret
               </label>
 
@@ -322,7 +322,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading || !otpSent}
-            className="glass-btn-secondary bg-[#01c92fee] text-white flex w-full items-center justify-center gap-2 py-3 disabled:cursor-not-allowed disabled:opacity-50"
+            className="glass-btn-secondary bg-[#2563EB] hover:bg-[#2563EB] text-white flex w-full items-center justify-center gap-2 py-3 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <UserPlus className="h-4 w-4" />
 
@@ -330,11 +330,11 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-slate-400">
+        <p className="mt-6 text-center text-md flex flex-col gap-4  text-slate-400">
           Already registered?{" "}
           <Link
             to="/login"
-            className="font-semibold text-cyan-300 hover:underline"
+            className="font-medium  text-[#ffff] hover:underline"
           >
             Sign in
           </Link>

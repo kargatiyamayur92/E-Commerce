@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   MapPin,
   Plus,
@@ -8,23 +8,24 @@ import {
   ShieldAlert,
   Save,
   KeyRound,
-} from 'lucide-react';
-import toast from 'react-hot-toast';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { logoutUser, updateUserProfile } from '../../store/slices/authSlice';
-import { openSidebarForm } from '../../store/slices/uiSlice';
-import { addressApi } from '../../api/address.api';
-import { userApi } from '../../api/user.api';
-import type { Address } from '../../types';
-import { extractErrorMessage } from '../../utils/formatters';
-import UserImageSection from '../../components/user/UserImageSection';
+  Pencil,
+} from "lucide-react";
+import toast from "react-hot-toast";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { logoutUser, updateUserProfile } from "../../store/slices/authSlice";
+import { openSidebarForm } from "../../store/slices/uiSlice";
+import { addressApi } from "../../api/address.api";
+import { userApi } from "../../api/user.api";
+import type { Address } from "../../types";
+import { extractErrorMessage } from "../../utils/formatters";
+import UserImageSection from "../../components/user/UserImageSection";
 
 export default function ProfilePage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { user } = useAppSelector((state) => state.auth);
 
-  const [name, setName] = useState(user?.name || '');
+  const [name, setName] = useState(user?.name || "");
   const [saving, setSaving] = useState(false);
   const [addresses, setAddresses] = useState<Address[]>([]);
 
@@ -36,7 +37,7 @@ export default function ProfilePage() {
   };
 
   useEffect(() => {
-    setName(user?.name || '');
+    setName(user?.name || "");
     loadAddresses();
   }, [user]);
 
@@ -45,7 +46,7 @@ export default function ProfilePage() {
     setSaving(true);
     try {
       await dispatch(updateUserProfile(name)).unwrap();
-      toast.success('Profile updated');
+      toast.success("Profile updated");
     } catch (err) {
       toast.error(String(err));
     } finally {
@@ -56,17 +57,19 @@ export default function ProfilePage() {
   const handleSetDefault = async (id: number) => {
     try {
       await addressApi.setDefault(id);
-      toast.success('Default address updated');
+      toast.success("Default address updated");
       loadAddresses();
     } catch (err) {
       toast.error(extractErrorMessage(err));
     }
   };
 
+  
+
   const handleDeleteAddress = async (id: number) => {
     try {
       await addressApi.remove(id);
-      toast.success('Address deleted');
+      toast.success("Address deleted");
       loadAddresses();
     } catch (err) {
       toast.error(extractErrorMessage(err));
@@ -75,16 +78,16 @@ export default function ProfilePage() {
 
   const handleDeactivate = async () => {
     const confirmed = window.confirm(
-      'Are you sure you want to deactivate your account?'
+      "Are you sure you want to deactivate your account?",
     );
     if (!confirmed) return;
     try {
       await userApi.deactivateAccount();
       await dispatch(logoutUser());
-      toast.success('Account deactivated');
-      navigate('/login');
+      toast.success("Account deactivated");
+      navigate("/login");
     } catch (err) {
-      toast.error(extractErrorMessage(err, 'Failed to deactivate account'));
+      toast.error(extractErrorMessage(err, "Failed to deactivate account"));
     }
   };
 
@@ -106,7 +109,9 @@ export default function ProfilePage() {
           </h2>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-300">Full Name</label>
+            <label className="mb-1 block text-xs text-slate-300">
+              Full Name
+            </label>
             <input
               required
               value={name}
@@ -120,24 +125,30 @@ export default function ProfilePage() {
               <label className="mb-1 block text-xs text-slate-400">Email</label>
               <input
                 disabled
-                value={user?.email || ''}
+                value={user?.email || ""}
                 className="glass-input opacity-70"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Mobile</label>
+              <label className="mb-1 block text-xs text-slate-400">
+                Mobile
+              </label>
               <input
                 disabled
-                value={user?.mobile || ''}
+                value={user?.mobile || ""}
                 className="glass-input opacity-70"
               />
             </div>
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <button type="submit" disabled={saving} className="glass-btn-secondary p-4 ">
+            <button
+              type="submit"
+              disabled={saving}
+              className="glass-btn-secondary p-4 "
+            >
               <Save className="h-4 w-4" />
-              {saving ? 'Saving...' : 'Save Changes'}
+              {saving ? "Saving..." : "Save Changes"}
             </button>
             <Link to="/forgot-password" className="glass-btn-secondary">
               <KeyRound className="h-4 w-4 text-cyan-300" />
@@ -154,9 +165,9 @@ export default function ProfilePage() {
               Account Security &amp; Status
             </h2>
             <p className="mt-2 text-sm text-slate-400">
-              Role:{' '}
+              Role:{" "}
               <span className="font-mono font-semibold text-cyan-300">
-                {user?.role || 'USER'}
+                {user?.role || "USER"}
               </span>
             </p>
             <p className="mt-2 text-xs text-slate-400">
@@ -184,7 +195,7 @@ export default function ProfilePage() {
           </h2>
           <button
             type="button"
-            onClick={() => dispatch(openSidebarForm('quick-address'))}
+            onClick={() => dispatch(openSidebarForm("quick-address"))}
             className="glass-btn-secondary px-5.5 py-2 text-lg"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -194,8 +205,8 @@ export default function ProfilePage() {
 
         {addresses.length === 0 ? (
           <p className="text-sm text-slate-400">
-            No addresses saved yet. Use the &ldquo;Add Address&rdquo; sidebar form to
-            create one.
+            No addresses saved yet. Use the &ldquo;Add Address&rdquo; sidebar
+            form to create one.
           </p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -204,8 +215,8 @@ export default function ProfilePage() {
                 key={addr.id}
                 className={`rounded-2xl border p-4 ${
                   addr.isDefault
-                    ? 'border-cyan-400/50 bg-cyan-500/10'
-                    : 'border-white/10 bg-white/5'
+                    ? "border-cyan-400/50 bg-cyan-500/10"
+                    : "border-white/10 bg-white/5"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -216,7 +227,9 @@ export default function ProfilePage() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-slate-300">{addr.addressLine}</p>
+                <p className="mt-1 text-xs text-slate-300">
+                  {addr.addressLine}
+                </p>
                 <p className="text-xs text-slate-400">
                   {addr.city}, {addr.state} - {addr.postalCode}
                 </p>
@@ -235,6 +248,8 @@ export default function ProfilePage() {
                       Set Default
                     </button>
                   )}
+
+                  
                   <button
                     type="button"
                     onClick={() => handleDeleteAddress(addr.id)}

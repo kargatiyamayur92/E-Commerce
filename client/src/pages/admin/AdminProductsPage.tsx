@@ -1,27 +1,32 @@
-import { useEffect, useState } from 'react';
-import { Plus, Trash2, Upload } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { productApi } from '../../api/product.api';
-import { categoryApi } from '../../api/category.api';
-import type { Category, Product } from '../../types';
-import { extractErrorMessage, formatCurrency } from '../../utils/formatters';
+import { useEffect, useState } from "react";
+import { Plus, Trash2, Upload, Pencil, X } from "lucide-react";
+import toast from "react-hot-toast";
+import { productApi } from "../../api/product.api";
+import { categoryApi } from "../../api/category.api";
+import type { Category, Product } from "../../types";
+import { extractErrorMessage, formatCurrency } from "../../utils/formatters";
+
+type ProductStatus = "DRAFT" | "ACTIVE" | "INACTIVE" | "OUT_OF_STOCK";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [updatingStatus, setUpdatingStatus] = useState<number | null>(null);
 
   const [form, setForm] = useState({
-    name: '',
-    brand: '',
-    description: '',
-    categoryId: '',
-    sku: '',
-    price: '',
-    comparePrice: '',
-    stock: '',
-    attributes: 'Standard',
+    name: "",
+    brand: "",
+    description: "",
+    categoryId: "",
+    sku: "",
+    price: "",
+    comparePrice: "",
+    stock: "",
+    attributes: "Standard",
   });
+
   const [imageFile, setImageFile] = useState<File | null>(null);
 
   const loadData = () => {
@@ -29,6 +34,7 @@ export default function AdminProductsPage() {
       .getAll()
       .then((res) => setProducts(res.data.data || []))
       .catch(() => setProducts([]));
+
     categoryApi
       .getAll()
       .then((res) => setCategories(res.data.data || []))
@@ -39,54 +45,117 @@ export default function AdminProductsPage() {
     loadData();
   }, []);
 
+  const resetForm = () => {
+    setForm({
+      name: "",
+      brand: "",
+      description: "",
+      categoryId: "",
+      sku: "",
+      price: "",
+      comparePrice: "",
+      stock: "",
+      attributes: "Standard",
+    });
+
+    setImageFile(null);
+    setEditingId(null);
+  };
+
+  const handleEdit = (p: Product) => {
+    const variant = p.variants?.[0];
+
+    setEditingId(p.id);
+
+    setForm({
+      name: p.name || "",
+      brand: p.brand || "",
+      description: p.description || "",
+      categoryId: String(p.categoryId ?? ""),
+      sku: variant?.sku || "",
+      price: String(variant?.price ?? ""),
+      comparePrice: String(variant?.comparePrice ?? ""),
+      stock: String(variant?.stock ?? ""),
+      attributes: "Standard",
+    });
+
+    setImageFile(null);
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!imageFile) {
-      toast.error('Please select a product image');
+
+    if (editingId === null && !imageFile) {
+      toast.error("Please select a product image");
       return;
     }
 
     const fd = new FormData();
-    fd.append('productimage', imageFile); // Exact multer field name in product.routes.ts
-    fd.append('name', form.name);
-    fd.append('brand', form.brand);
-    fd.append('description', form.description);
-    fd.append('categoryId', form.categoryId);
-    fd.append('sku', form.sku);
-    fd.append('price', form.price);
-    fd.append('comparePrice', form.comparePrice || form.price);
-    fd.append('stock', form.stock);
-    fd.append('attributes', form.attributes);
+
+    if (imageFile) {
+      fd.append("productimage", imageFile);
+    }
+
+    fd.append("name", form.name);
+    fd.append("brand", form.brand);
+    fd.append("description", form.description);
+
+    if (editingId === null) {
+      fd.append("categoryId", form.categoryId);
+      fd.append("sku", form.sku);
+      fd.append("stock", form.stock);
+      fd.append("attributes", form.attributes);
+    }
+
+    fd.append("price", form.price);
+    fd.append("comparePrice", form.comparePrice || form.price);
 
     setSubmitting(true);
+
     try {
-      await productApi.create(fd);
-      toast.success('Product created successfully');
-      setForm({
-        name: '',
-        brand: '',
-        description: '',
-        categoryId: '',
-        sku: '',
-        price: '',
-        comparePrice: '',
-        stock: '',
-        attributes: 'Standard',
-      });
-      setImageFile(null);
+      if (editingId !== null) {
+        await productApi.update(editingId, fd);
+        toast.success("Product updated successfully");
+      } else {
+        await productApi.create(fd);
+        toast.success("Product created successfully");
+      }
+
+      resetForm();
       loadData();
     } catch (err) {
-      toast.error(extractErrorMessage(err, 'Could not create product'));
+      toast.error(extractErrorMessage(err, "Could not save product"));
     } finally {
       setSubmitting(false);
     }
   };
 
+  const handleStatusUpdate = async (id: number, status: ProductStatus) => {
+    setUpdatingStatus(id);
+
+    try {
+      await productApi.updateStatus(id, { status });
+
+      toast.success("Product status updated");
+      loadData();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, "Could not update status"));
+    } finally {
+      setUpdatingStatus(null);
+    }
+  };
+
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Delete this product?')) return;
+    if (!window.confirm("Delete this product?")) return;
+
     try {
       await productApi.remove(id);
-      toast.success('Product deleted');
+      toast.success("Product deleted");
+
+      if (editingId === id) {
+        resetForm();
+      }
+
       loadData();
     } catch (err) {
       toast.error(extractErrorMessage(err));
@@ -100,14 +169,18 @@ export default function AdminProductsPage() {
       </h1>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        {/* Create Product Form */}
+        {/* Create / Update Product Form */}
         <form
           onSubmit={handleCreate}
           className="liquid-glass h-fit rounded-2xl p-6 space-y-4"
         >
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-white">
-            <Plus className="h-4 w-4 text-cyan-300" />
-            Add New Product
+            {editingId !== null ? (
+              <Pencil className="h-4 w-4 text-cyan-300" />
+            ) : (
+              <Plus className="h-4 w-4 text-cyan-300" />
+            )}
+            {editingId !== null ? "Edit Product" : "Add New Product"}
           </h2>
 
           <input
@@ -117,6 +190,7 @@ export default function AdminProductsPage() {
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             className="glass-input"
           />
+
           <input
             required
             placeholder="Brand"
@@ -124,19 +198,22 @@ export default function AdminProductsPage() {
             onChange={(e) => setForm({ ...form, brand: e.target.value })}
             className="glass-input"
           />
+
           <select
             required
             value={form.categoryId}
+            disabled={editingId !== null}
             onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
             className="glass-input bg-slate-900"
           >
             <option value="">Select Category</option>
             {categories.map((c) => (
-              <option key={c.id} value={c.id} className="bg-white  text-black">
+              <option key={c.id} value={c.id} className="bg-white text-black">
                 {c.name || c.description}
               </option>
             ))}
           </select>
+
           <textarea
             required
             rows={2}
@@ -145,23 +222,28 @@ export default function AdminProductsPage() {
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             className="glass-input"
           />
+
           <div className="grid grid-cols-2 gap-3">
             <input
               required
               placeholder="SKU (e.g. SKU-01)"
               value={form.sku}
+              disabled={editingId !== null}
               onChange={(e) => setForm({ ...form, sku: e.target.value })}
               className="glass-input"
             />
+
             <input
               required
               type="number"
               placeholder="Stock"
               value={form.stock}
+              disabled={editingId !== null}
               onChange={(e) => setForm({ ...form, stock: e.target.value })}
               className="glass-input"
             />
           </div>
+
           <div className="grid grid-cols-2 gap-3">
             <input
               required
@@ -171,19 +253,27 @@ export default function AdminProductsPage() {
               onChange={(e) => setForm({ ...form, price: e.target.value })}
               className="glass-input"
             />
+
             <input
               required
               type="number"
               placeholder="Compare Price (₹)"
               value={form.comparePrice}
-              onChange={(e) => setForm({ ...form, comparePrice: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, comparePrice: e.target.value })
+              }
               className="glass-input"
             />
           </div>
 
           <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-cyan-400/40 bg-cyan-500/10 p-3 text-xs text-cyan-200 hover:bg-cyan-500/15">
             <Upload className="h-4 w-4" />
-            {imageFile ? imageFile.name : 'Upload Product Image (productimage)'}
+            {imageFile
+              ? imageFile.name
+              : editingId !== null
+                ? "Replace Product Image (Optional)"
+                : "Upload Product Image (productimage)"}
+
             <input
               type="file"
               accept="image/*"
@@ -197,8 +287,23 @@ export default function AdminProductsPage() {
             disabled={submitting}
             className="glass-btn-secondary hover:bg-[green] w-full"
           >
-            {submitting ? 'Creating...' : 'Create Product'}
+            {submitting
+              ? "Saving..."
+              : editingId !== null
+                ? "Update Product"
+                : "Create Product"}
           </button>
+
+          {editingId !== null && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="glass-btn-danger w-full flex items-center justify-center gap-2"
+            >
+              <X className="h-4 w-4" />
+              Cancel Edit
+            </button>
+          )}
         </form>
 
         {/* Product List */}
@@ -206,6 +311,7 @@ export default function AdminProductsPage() {
           <h2 className="mb-4 font-display text-lg font-semibold text-white">
             Catalog ({products.length})
           </h2>
+
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-white/10 text-xs uppercase text-slate-400">
@@ -214,34 +320,91 @@ export default function AdminProductsPage() {
                   <th className="pb-3">Brand</th>
                   <th className="pb-3">Price</th>
                   <th className="pb-3">Stock</th>
+                  <th className="pb-3">Status</th>
                   <th className="pb-3 text-right">Action</th>
                 </tr>
               </thead>
+
               <tbody className="divide-y divide-white/10">
                 {products.map((p) => (
                   <tr key={p.id}>
                     <td className="py-3 font-medium text-white">{p.name}</td>
+
                     <td className="py-3 text-slate-400">{p.brand}</td>
+
                     <td className="py-3 text-cyan-300">
-                      {p.variants?.[0] ? formatCurrency(p.variants[0].price) : '—'}
+                      {p.variants?.[0]
+                        ? formatCurrency(p.variants[0].price)
+                        : "—"}
                     </td>
+
                     <td className="py-3 text-slate-300">
                       {p.variants?.[0]?.stock ?? 0}
                     </td>
-                    <td className="py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(p.id)}
-                        className="glass-btn-danger px-2.5 py-1.5 text-xs"
+
+                    <td className="py-3">
+                      <select
+                        value={p.status}
+                        disabled={updatingStatus === p.id}
+                        onChange={(e) =>
+                          handleStatusUpdate(
+                            p.id,
+                            e.target.value as ProductStatus,
+                          )
+                        }
+                        className="glass-input bg-slate-900 min-w-32 text-xs"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                        <option value="DRAFT" className="bg-white text-black">
+                          DRAFT
+                        </option>
+                        <option value="ACTIVE" className="bg-white text-black">
+                          ACTIVE
+                        </option>
+                        <option
+                          value="INACTIVE"
+                          className="bg-white text-black"
+                        >
+                          INACTIVE
+                        </option>
+                        <option
+                          value="OUT_OF_STOCK"
+                          className="bg-white text-black"
+                        >
+                          OUT OF STOCK
+                        </option>
+                      </select>
+                    </td>
+
+                    <td className="py-3 text-right">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(p)}
+                          className="glass-btn-secondary px-2.5 py-1.5 text-xs"
+                          title="Edit Product"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(p.id)}
+                          className="glass-btn-danger px-2.5 py-1.5 text-xs"
+                          title="Delete Product"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
+
                 {products.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-xs text-slate-400">
+                    <td
+                      colSpan={6}
+                      className="py-8 text-center text-xs text-slate-400"
+                    >
                       No products available.
                     </td>
                   </tr>

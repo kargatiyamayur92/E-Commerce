@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogIn, Lock, Mail } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { loginUser } from '../../store/slices/authSlice';
-import { fetchCart } from '../../store/slices/cartSlice';
-import { fetchWishlist } from '../../store/slices/wishlistSlice';
-import type { UserRole } from '../../types';
-import { ADMIN_BASE_PATH } from '../../utils/adminPath';
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { LogIn, Lock, Mail } from "lucide-react";
+import toast from "react-hot-toast";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { loginUser } from "../../store/slices/authSlice";
+import { fetchCart } from "../../store/slices/cartSlice";
+import { fetchWishlist } from "../../store/slices/wishlistSlice";
+import type { UserRole } from "../../types";
+import { ADMIN_BASE_PATH } from "../../utils/adminPath";
 
 export default function LoginPage() {
   const dispatch = useAppDispatch();
@@ -15,25 +15,26 @@ export default function LoginPage() {
   const location = useLocation();
   const { loading } = useAppSelector((state) => state.auth);
 
-  const [mobileOremail, setMobileOremail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('USER');
+  const [mobileOremail, setMobileOremail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<UserRole>("USER");
 
-  const from = (location.state as { from?: { pathname: string } })?.from?.pathname;
+  const from = (location.state as { from?: { pathname: string } })?.from
+    ?.pathname;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const user = await dispatch(
-        loginUser({ mobileOremail, password, role })
+        loginUser({ mobileOremail, password, role }),
       ).unwrap();
       toast.success(`Welcome back, ${user.name}!`);
       dispatch(fetchCart());
       dispatch(fetchWishlist());
-      if (user.role === 'ADMIN' && role === 'ADMIN') {
+      if (user.role === "ADMIN" && role === "ADMIN") {
         navigate(ADMIN_BASE_PATH, { replace: true });
       } else {
-        navigate(from || '/', { replace: true });
+        navigate(from || "/", { replace: true });
       }
     } catch (err) {
       toast.error(String(err));
@@ -47,25 +48,22 @@ export default function LoginPage() {
           <h1 className="font-display text-2xl font-bold text-white">
             Sign In
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Access your orders, wishlist, and saved addresses
-          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-2 rounded-xl bg-white/5 p-1">
-            {(['USER', 'ADMIN'] as const).map((r) => (
+            {(["USER", "ADMIN"] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRole(r)}
                 className={`rounded-lg py-2 text-xs font-semibold transition ${
                   role === r
-                    ? 'glass-btn-secondary bg-[#454542] text-white shadow'
-                    : 'text-slate-400 hover:text-white'
+                    ? "glass-btn-secondary bg-[#2563eb] hover:bg-[#2563eb] text-white shadow"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
-                {r === 'USER' ? 'Customer' : 'Admin'}
+                {r === "USER" ? "Customer" : "Admin"}
               </button>
             ))}
           </div>
@@ -80,7 +78,7 @@ export default function LoginPage() {
                 required
                 value={mobileOremail}
                 onChange={(e) => setMobileOremail(e.target.value)}
-                placeholder="you@example.com or 9876543210"
+                placeholder="Email Or Mobile"
                 className="glass-input pl-10 bg-transparent"
               />
             </div>
@@ -93,7 +91,7 @@ export default function LoginPage() {
               </label>
               <Link
                 to="/forgot-password"
-                className="text-xs text-cyan-300 hover:underline"
+                className="text-xs text-[#fff] hover:underline"
               >
                 Forgot password?
               </Link>
@@ -105,7 +103,7 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Password"
                 className="glass-input pl-10 bg-transparent "
               />
             </div>
@@ -114,16 +112,19 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="glass-btn-secondary bg-[green] w-full py-3"
+            className="glass-btn-secondary bg-[#2563eb] w-full py-3"
           >
             <LogIn className="h-4 w-4" />
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-slate-400">
-          Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-semibold text-cyan-300 hover:underline">
+        <p className="mt-6 text-center text-md flex flex-col gap-3 text-slate-400">
+          Don&apos;t have an account?
+          <Link
+            to="/register"
+            className="font-semibold text-[#fff] hover:underline"
+          >
             Create one
           </Link>
         </p>

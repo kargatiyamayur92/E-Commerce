@@ -100,7 +100,7 @@ const getAllProducts = AsyncHandaler(async (req, res) => {
                 images: true,
                 variants: true,
                 category: true,
-                reviews: true
+                reviews:true
             }
         }
     )
@@ -369,7 +369,7 @@ const updateProductStatus = AsyncHandaler(async (req, res) => {
                 id: Number(id)
             },
             data: {
-                status: status
+                status: "ACTIVE"
             }
         }
     )

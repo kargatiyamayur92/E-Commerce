@@ -225,7 +225,7 @@ export default function SidebarFormDrawer() {
                   onChange={(e) =>
                     setAddressForm({ ...addressForm, fullName: e.target.value })
                   }
-                  placeholder="Mayur Karagatiya"
+                  placeholder="Full Name"
                   className="glass-input"
                 />
               </div>
@@ -237,7 +237,7 @@ export default function SidebarFormDrawer() {
                   onChange={(e) =>
                     setAddressForm({ ...addressForm, mobile: e.target.value })
                   }
-                  placeholder="+91 9876543210"
+                  placeholder="Mobile Number"
                   className="glass-input"
                 />
               </div>
@@ -305,7 +305,7 @@ export default function SidebarFormDrawer() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="glass-btn-primary mt-2 w-full"
+                className="glass-btn-secondary bg-[#1d05d2] hover:bg-[#1d05d2] mt-2 w-full"
               >
                 {submitting ? 'Saving...' : 'Save Shipping Address'}
               </button>
