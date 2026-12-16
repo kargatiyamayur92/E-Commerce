@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -129,7 +128,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => dispatch(setSelectedCategoryId(null))}
-              className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+              className={`rounded-xl px-4 py-2 text-sm font-medium transition duration-[300ms] hover:-translate-y-2 ${
                 selectedCategoryId === null
                   ? "border border-cyan-400/50 bg-cyan-500/20 text-cyan-100"
                   : "border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
@@ -143,7 +142,7 @@ export default function HomePage() {
                 key={cat.id}
                 type="button"
                 onClick={() => dispatch(setSelectedCategoryId(cat.id))}
-                className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+                className={`rounded-xl px-4 py-2 text-sm font-medium transition duration-[300ms] hover:-translate-y-2 ${
                   selectedCategoryId === cat.id
                     ? "border border-cyan-400/50 bg-cyan-500/20 text-cyan-100"
                     : "border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
