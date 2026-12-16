@@ -21,6 +21,7 @@ export default function CheckoutPage() {
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(
     null,
   );
+
   const [shipping, setShipping] = useState({
     shippingName: "",
     shippingMobile: "",
@@ -44,12 +45,15 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     dispatch(fetchCart());
+
     addressApi
       .getAll()
       .then((res) => {
         const list = res.data.data || [];
         setAddresses(list);
+
         const def = list.find((a) => a.isDefault) || list[0];
+
         if (def) {
           setSelectedAddressId(def.id);
           setShipping({
@@ -72,13 +76,16 @@ export default function CheckoutPage() {
     (sum, item) => sum + Number(item.variant?.price ?? 0) * item.quantity,
     0,
   );
+
   const tax = subtotal * 0.18;
   const shippingCharge = subtotal <= 1000 ? 0 : subtotal <= 50000 ? 500 : 1000;
 
   let discount = 0;
+
   if (appliedCoupon) {
     if (appliedCoupon.discountType === "PERCENTAGE") {
       discount = (subtotal * appliedCoupon.discountValue) / 100;
+
       if (appliedCoupon.maxDiscount && discount > appliedCoupon.maxDiscount) {
         discount = appliedCoupon.maxDiscount;
       }
@@ -86,10 +93,12 @@ export default function CheckoutPage() {
       discount = appliedCoupon.discountValue;
     }
   }
+
   const grandTotal = Math.max(0, subtotal + tax + shippingCharge - discount);
 
   const handleSelectAddress = (addr: Address) => {
     setSelectedAddressId(addr.id);
+
     setShipping({
       shippingName: addr.fullName,
       shippingMobile: addr.mobile,
@@ -103,6 +112,7 @@ export default function CheckoutPage() {
 
   const handleApplyCoupon = async () => {
     if (!couponInput.trim()) return;
+
     try {
       const res = await couponApi.validate(couponInput.trim(), subtotal);
       setAppliedCoupon(res.data.data);
@@ -114,12 +124,14 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (items.length === 0) {
       toast.error("Your cart is empty");
       return;
     }
 
     setPlacingOrder(true);
+
     try {
       const res = await orderApi.checkout({
         ...shipping,
@@ -131,6 +143,7 @@ export default function CheckoutPage() {
       });
 
       const createdOrder = res.data.data.Order;
+
       toast.success(
         `Order ${createdOrder.orderNumber} created! Proceed to payment.`,
       );
@@ -149,44 +162,57 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl font-bold text-white">Checkout</h1>
+    <div className="w-full min-w-0 space-y-5 sm:space-y-6">
+      <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+        Checkout
+      </h1>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <form onSubmit={handlePlaceOrder} className="space-y-6 lg:col-span-2">
-          {/* Saved Addresses */}
-          <div className="liquid-glass rounded-lg p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center gap-2  font-display text-xl font-semibold text-white">
-                <MapPin className="h-5 w-5 text-cyan-300" />
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 sm:gap-6 lg:grid-cols-3">
+        <form
+          onSubmit={handlePlaceOrder}
+          className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-2"
+        >
+          {/* Shipping Details */}
+          <div className="liquid-glass min-w-0 rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-white sm:text-xl">
+                <MapPin className="h-5 w-5 shrink-0 text-cyan-300" />
                 Shipping Details
               </h2>
+
               <button
                 type="button"
                 onClick={() => dispatch(openSidebarForm("quick-address"))}
-                className="glass-btn-secondary px-4  py-3.5 text-sm"
+                className="glass-btn-secondary flex w-full items-center justify-center gap-2 px-4 py-3 text-sm sm:w-auto"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
                 Quick Add
               </button>
             </div>
 
+            {/* Saved Addresses */}
             {addresses.length > 0 && (
-              <div className="mb-5 grid gap-3 sm:grid-cols-2">
+              <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {addresses.map((addr) => (
                   <button
                     key={addr.id}
                     type="button"
                     onClick={() => handleSelectAddress(addr)}
-                    className={`rounded-2xl border p-3.5 text-left text-xs transition ${
+                    className={`min-w-0 rounded-xl border p-3.5 text-left text-xs transition ${
                       selectedAddressId === addr.id
                         ? "border-cyan-400/60 bg-cyan-500/15 text-white"
                         : "border-white/12 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
-                    <p className="font-semibold text-white">{addr.fullName}</p>
-                    <p className="mt-0.5 text-slate-400">{addr.addressLine}</p>
-                    <p className="text-slate-400">
+                    <p className="break-words font-semibold text-white">
+                      {addr.fullName}
+                    </p>
+
+                    <p className="mt-1 break-words text-slate-400">
+                      {addr.addressLine}
+                    </p>
+
+                    <p className="break-words text-slate-400">
                       {addr.city}, {addr.state} - {addr.postalCode}
                     </p>
                   </button>
@@ -194,8 +220,9 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+            {/* Shipping Form */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
                 <label className="mb-1 block text-xs text-slate-300">
                   Full Name
                 </label>
@@ -203,12 +230,16 @@ export default function CheckoutPage() {
                   required
                   value={shipping.shippingName}
                   onChange={(e) =>
-                    setShipping({ ...shipping, shippingName: e.target.value })
+                    setShipping({
+                      ...shipping,
+                      shippingName: e.target.value,
+                    })
                   }
-                  className="glass-input"
+                  className="glass-input w-full min-w-0"
                 />
               </div>
-              <div>
+
+              <div className="min-w-0">
                 <label className="mb-1 block text-xs text-slate-300">
                   Mobile
                 </label>
@@ -216,12 +247,16 @@ export default function CheckoutPage() {
                   required
                   value={shipping.shippingMobile}
                   onChange={(e) =>
-                    setShipping({ ...shipping, shippingMobile: e.target.value })
+                    setShipping({
+                      ...shipping,
+                      shippingMobile: e.target.value,
+                    })
                   }
-                  className="glass-input"
+                  className="glass-input w-full min-w-0"
                 />
               </div>
-              <div className="sm:col-span-2">
+
+              <div className="min-w-0 sm:col-span-2">
                 <label className="mb-1 block text-xs text-slate-300">
                   Address
                 </label>
@@ -234,10 +269,11 @@ export default function CheckoutPage() {
                       shippingAddress: e.target.value,
                     })
                   }
-                  className="glass-input"
+                  className="glass-input w-full min-w-0"
                 />
               </div>
-              <div>
+
+              <div className="min-w-0">
                 <label className="mb-1 block text-xs text-slate-300">
                   City
                 </label>
@@ -245,12 +281,16 @@ export default function CheckoutPage() {
                   required
                   value={shipping.shippingCity}
                   onChange={(e) =>
-                    setShipping({ ...shipping, shippingCity: e.target.value })
+                    setShipping({
+                      ...shipping,
+                      shippingCity: e.target.value,
+                    })
                   }
-                  className="glass-input"
+                  className="glass-input w-full min-w-0"
                 />
               </div>
-              <div>
+
+              <div className="min-w-0">
                 <label className="mb-1 block text-xs text-slate-300">
                   State
                 </label>
@@ -258,12 +298,16 @@ export default function CheckoutPage() {
                   required
                   value={shipping.shippingState}
                   onChange={(e) =>
-                    setShipping({ ...shipping, shippingState: e.target.value })
+                    setShipping({
+                      ...shipping,
+                      shippingState: e.target.value,
+                    })
                   }
-                  className="glass-input"
+                  className="glass-input w-full min-w-0"
                 />
               </div>
-              <div>
+
+              <div className="min-w-0">
                 <label className="mb-1 block text-xs text-slate-300">
                   Postal Code
                 </label>
@@ -276,10 +320,11 @@ export default function CheckoutPage() {
                       shippingPostalCode: e.target.value,
                     })
                   }
-                  className="glass-input"
+                  className="glass-input w-full min-w-0"
                 />
               </div>
-              <div>
+
+              <div className="min-w-0">
                 <label className="mb-1 block text-xs text-slate-300">
                   Country
                 </label>
@@ -292,48 +337,55 @@ export default function CheckoutPage() {
                       shippingCountry: e.target.value,
                     })
                   }
-                  className="glass-input"
+                  className="glass-input w-full min-w-0"
                 />
               </div>
             </div>
           </div>
 
+          {/* Continue to Payment */}
           <button
             type="submit"
             disabled={placingOrder || items.length === 0}
-            className="flex items-center justify-center bg-[#ffffff29] rounded-md gap-4 duration-[400ms] hover:bg-[#0b8b0b] w-full py-3.5 text-base"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ffffff29] px-3 py-3.5 text-sm font-semibold text-white duration-300 hover:bg-[#0b8b0b] disabled:cursor-not-allowed disabled:opacity-50 sm:gap-4 sm:text-base"
           >
-            <CreditCard className="h-5 w-5" />
-            {placingOrder
-              ? "Creating Order..."
-              : `Continue to Payment (${formatCurrency(grandTotal)})`}
+            <CreditCard className="h-5 w-5 shrink-0" />
+            <span className="min-w-0">
+              {placingOrder
+                ? "Creating Order..."
+                : `Continue to Payment (${formatCurrency(grandTotal)})`}
+            </span>
           </button>
         </form>
 
-        {/* Summary + Coupon */}
-        <div className="space-y-5">
-          <div className="liquid-glass rounded-3xl p-6 space-y-4">
+        {/* Coupon and Order Summary */}
+        <div className="min-w-0 space-y-5 lg:col-span-1">
+          {/* Coupon */}
+          <div className="liquid-glass space-y-4 rounded-2xl p-4 sm:rounded-3xl sm:p-6">
             <h2 className="flex items-center gap-2 font-display text-base font-semibold text-white">
-              <Tag className="h-4 w-4 text-cyan-300" />
+              <Tag className="h-4 w-4 shrink-0 text-cyan-300" />
               Apply Coupon
             </h2>
-            <div className="flex gap-2">
+
+            <div className="flex min-w-0 gap-2">
               <input
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                 placeholder="Enter code"
-                className="glass-input font-mono uppercase"
+                className="glass-input min-w-0 flex-1 font-mono uppercase"
               />
+
               <button
                 type="button"
                 onClick={handleApplyCoupon}
-                className="glass-btn-secondary shrink-0"
+                className="glass-btn-secondary shrink-0 px-3 sm:px-4"
               >
                 Apply
               </button>
             </div>
+
             {appliedCoupon && (
-              <p className="text-xs text-emerald-300">
+              <p className="break-words text-xs text-emerald-300">
                 Applied:{" "}
                 <span className="font-mono font-bold">
                   {appliedCoupon.code}
@@ -342,31 +394,37 @@ export default function CheckoutPage() {
             )}
           </div>
 
-          <div className="liquid-glass rounded-3xl p-6 space-y-3 text-sm">
+          {/* Order Summary */}
+          <div className="liquid-glass space-y-3 rounded-2xl p-4 text-sm sm:rounded-3xl sm:p-6">
             <h2 className="font-display text-lg font-bold text-white">
               Order Summary ({items.length})
             </h2>
-            <div className="flex justify-between text-slate-300">
+
+            <div className="flex justify-between gap-3 text-slate-300">
               <span>Subtotal</span>
-              <span>{formatCurrency(subtotal)}</span>
+              <span className="shrink-0">{formatCurrency(subtotal)}</span>
             </div>
-            <div className="flex justify-between text-slate-300">
+
+            <div className="flex justify-between gap-3 text-slate-300">
               <span>Tax (18% GST)</span>
-              <span>{formatCurrency(tax)}</span>
+              <span className="shrink-0">{formatCurrency(tax)}</span>
             </div>
-            <div className="flex justify-between text-slate-300">
+
+            <div className="flex justify-between gap-3 text-slate-300">
               <span>Shipping</span>
-              <span>
+              <span className="shrink-0">
                 {shippingCharge === 0 ? "Free" : formatCurrency(shippingCharge)}
               </span>
             </div>
+
             {discount > 0 && (
-              <div className="flex justify-between text-emerald-300">
+              <div className="flex justify-between gap-3 text-emerald-300">
                 <span>Coupon Discount</span>
-                <span>- {formatCurrency(discount)}</span>
+                <span className="shrink-0">- {formatCurrency(discount)}</span>
               </div>
             )}
-            <div className="flex justify-between border-t border-white/10 pt-3 font-display text-lg font-bold text-white">
+
+            <div className="flex flex-wrap justify-between gap-2 border-t border-white/10 pt-3 font-display text-base font-bold text-white sm:text-lg">
               <span>Grand Total</span>
               <span className="text-cyan-300">
                 {formatCurrency(grandTotal)}

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Package,
   FileDown,
@@ -8,29 +8,29 @@ import {
   CreditCard,
   FileText,
   Upload,
-} from 'lucide-react';
-import toast from 'react-hot-toast';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { cancelUserOrder, fetchMyOrders } from '../../store/slices/orderSlice';
-import type { Order } from '../../types';
+} from "lucide-react";
+import toast from "react-hot-toast";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { cancelUserOrder, fetchMyOrders } from "../../store/slices/orderSlice";
+import type { Order } from "../../types";
 import {
   formatCurrency,
   formatDate,
   getStatusBadgeClass,
-} from '../../utils/formatters';
+} from "../../utils/formatters";
 import {
   downloadOrderInvoicePdf,
   getOrderInvoicePdfBlobUrl,
-} from '../../utils/pdfGenerator';
-import FakePaymentModal from '../../components/common/FakePaymentModal';
+} from "../../utils/pdfGenerator";
+import FakePaymentModal from "../../components/common/FakePaymentModal";
 
 export default function MyOrdersPage() {
   const dispatch = useAppDispatch();
   const { myOrders, loading } = useAppSelector((state) => state.orders);
 
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
-  const [pdfPreviewTitle, setPdfPreviewTitle] = useState<string>('');
-  const [customPdfName, setCustomPdfName] = useState<string>('');
+  const [pdfPreviewTitle, setPdfPreviewTitle] = useState<string>("");
+  const [customPdfName, setCustomPdfName] = useState<string>("");
   const [paymentOrder, setPaymentOrder] = useState<Order | null>(null);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function MyOrdersPage() {
   const handleCancelOrder = async (orderId: number) => {
     try {
       await dispatch(cancelUserOrder(orderId)).unwrap();
-      toast.success('Order cancelled');
+      toast.success("Order cancelled");
     } catch (err) {
       toast.error(String(err));
     }
@@ -48,36 +48,48 @@ export default function MyOrdersPage() {
 
   const handlePreviewInvoice = (order: Order) => {
     if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl);
+
     const url = getOrderInvoicePdfBlobUrl(order);
+
     setPdfPreviewUrl(url);
     setPdfPreviewTitle(`Invoice-${order.orderNumber}.pdf`);
-    toast.success('PDF Invoice generated in PDF File Section');
+
+    toast.success("PDF Invoice generated in PDF File Section");
   };
 
   const handleCustomPdfUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+
     if (!file) return;
-    if (file.type !== 'application/pdf') {
-      toast.error('Please upload a valid .pdf file');
+
+    if (file.type !== "application/pdf") {
+      toast.error("Please upload a valid .pdf file");
       return;
     }
+
     if (pdfPreviewUrl) URL.revokeObjectURL(pdfPreviewUrl);
+
     const url = URL.createObjectURL(file);
+
     setPdfPreviewUrl(url);
     setCustomPdfName(file.name);
     setPdfPreviewTitle(file.name);
+
     toast.success(`Loaded PDF: ${file.name}`);
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-white">
-            My Orders
-          </h1>
-        </div>
-        <Link to="/products" className="glass-btn-secondary text-xs">
+    <div className="w-full min-w-0 space-y-6 sm:space-y-8">
+      {/* Page Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+          My Orders
+        </h1>
+
+        <Link
+          to="/products"
+          className="glass-btn-secondary flex w-full items-center justify-center px-4 py-3 text-sm sm:w-auto"
+        >
           Continue Shopping
         </Link>
       </div>
@@ -86,104 +98,127 @@ export default function MyOrdersPage() {
       {loading ? (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="liquid-glass h-40 animate-pulse rounded-2xl" />
+            <div
+              key={i}
+              className="liquid-glass h-40 animate-pulse rounded-2xl"
+            />
           ))}
         </div>
       ) : myOrders.length === 0 ? (
-        <div className="liquid-glass rounded-3xl p-12 text-center">
-          <Package className="mx-auto h-12 w-12 text-slate-500" />
-          <h2 className="mt-4 font-display text-xl font-semibold text-white">
+        /* Empty State */
+        <div className="liquid-glass rounded-2xl p-6 text-center sm:rounded-3xl sm:p-12">
+          <Package className="mx-auto h-10 w-10 text-slate-500 sm:h-12 sm:w-12" />
+
+          <h2 className="mt-4 font-display text-lg font-semibold text-white sm:text-xl">
             No orders yet
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Once you place an order, you can track it and download PDF invoices here.
+
+          <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-slate-400 sm:text-sm">
+            Once you place an order, you can track it and download PDF invoices
+            here.
           </p>
-          <Link to="/products" className="glass-btn-primary mt-6">
+
+          <Link
+            to="/products"
+            className="glass-btn-primary mt-6 flex w-full items-center justify-center px-4 py-3 sm:mx-auto sm:w-fit"
+          >
             Browse Catalog
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {myOrders.map((order) => {
-            const isPaid = order.payments?.some((p) => p.status === 'SUCCESS');
-            const isCancelled = (order.status || '').toUpperCase() === 'CANCELLED';
+            const isPaid = order.payments?.some((p) => p.status === "SUCCESS");
+
+            const isCancelled =
+              (order.status || "").toUpperCase() === "CANCELLED";
 
             return (
               <div
                 key={order.id}
-                className="liquid-glass rounded-2xl p-5 sm:p-6 space-y-4"
+                className="liquid-glass min-w-0 space-y-4 rounded-2xl p-3 sm:p-5 sm:space-y-5 lg:p-6"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                  <div>
+                {/* Order Header */}
+                <div className="flex min-w-0 flex-col gap-3 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
                     <Link
                       to={`/orders/${order.id}`}
-                      className="font-mono text-sm font-bold text-cyan-300 hover:underline"
+                      className="break-all font-mono text-sm font-bold text-cyan-300 hover:underline"
                     >
                       {order.orderNumber}
                     </Link>
-                    <p className="text-xs text-slate-400">
+
+                    <p className="mt-1 break-words text-xs leading-relaxed text-slate-400">
                       Ship to {order.shippingName}, {order.shippingCity}
                       {order.shipment?.estimatedDelivery &&
                         ` • Est. Delivery: ${formatDate(order.shipment.estimatedDelivery)}`}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                     <span
                       className={`rounded-full border px-3 py-1 text-xs font-semibold ${getStatusBadgeClass(
-                        order.status
+                        order.status,
                       )}`}
                     >
-                      {order.status || 'PLACED'}
+                      {order.status || "PLACED"}
                     </span>
-                    <span className="font-display text-lg font-bold text-white">
+
+                    <span className="font-display text-lg font-bold text-white sm:text-xl">
                       {formatCurrency(order.totalAmount)}
                     </span>
                   </div>
                 </div>
 
-                <div className="grid gap-2 text-xs text-slate-300 sm:grid-cols-2">
+                {/* Order Items */}
+                <div className="grid min-w-0 grid-cols-1 gap-2 text-xs text-slate-300 sm:grid-cols-2">
                   {(order.items || []).map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2"
+                      className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-3"
                     >
-                      <span className="truncate font-medium text-white">
-                        {item.productName}{' '}
-                        <span className="text-slate-400">× {item.quantity}</span>
+                      <span className="min-w-0 flex-1 break-words font-medium text-white">
+                        {item.productName}{" "}
+                        <span className="whitespace-nowrap text-slate-400">
+                          × {item.quantity}
+                        </span>
                       </span>
-                      <span className="font-mono text-cyan-300">
+
+                      <span className="shrink-0 font-mono text-cyan-300">
                         {formatCurrency(item.totalPrice)}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                {/* Order Actions */}
+                <div className="flex flex-wrap items-center gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => {
                       downloadOrderInvoicePdf(order);
-                      toast.success(`Downloaded Invoice-${order.orderNumber}.pdf`);
+                      toast.success(
+                        `Downloaded Invoice-${order.orderNumber}.pdf`,
+                      );
                     }}
-                    className="glass-btn-secondary px-3 py-3 text-md"
+                    className="glass-btn-secondary flex flex-1 items-center justify-center gap-2 px-3 py-2.5 text-xs sm:flex-none sm:text-sm"
                   >
-                    <FileDown className="h-3.5 w-3.5" />
-                    Download PDF Invoice
+                    <FileDown className="h-4 w-4 shrink-0" />
+                    Download PDF
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handlePreviewInvoice(order)}
-                    className="glass-btn-secondary p-3 text-md"
+                    className="glass-btn-secondary flex flex-1 items-center justify-center gap-2 px-3 py-2.5 text-xs sm:flex-none sm:text-sm"
                   >
-                    <Eye className="h-3.5 w-3.5 text-cyan-300" />
+                    <Eye className="h-4 w-4 shrink-0 text-cyan-300" />
                     Preview PDF
                   </button>
 
                   <Link
                     to={`/orders/${order.id}`}
-                    className="glass-btn-secondary p-3 text-md"
+                    className="glass-btn-secondary flex flex-1 items-center justify-center px-3 py-2.5 text-xs sm:flex-none sm:text-sm"
                   >
                     View Details
                   </Link>
@@ -192,9 +227,9 @@ export default function MyOrdersPage() {
                     <button
                       type="button"
                       onClick={() => setPaymentOrder(order)}
-                      className="glass-btn-secondary border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2 text-xs text-emerald-200"
+                      className="glass-btn-secondary flex flex-1 items-center justify-center gap-2 border-emerald-400/30 bg-emerald-500/15 px-3 py-2.5 text-xs text-emerald-200 sm:flex-none"
                     >
-                      <CreditCard className="h-3.5 w-3.5" />
+                      <CreditCard className="h-4 w-4 shrink-0" />
                       Pay Now (Test)
                     </button>
                   )}
@@ -203,9 +238,9 @@ export default function MyOrdersPage() {
                     <button
                       type="button"
                       onClick={() => handleCancelOrder(order.id)}
-                      className="glass-btn-danger ml-auto px-3.5 py-2 text-xs"
+                      className="glass-btn-danger flex w-full items-center justify-center gap-2 px-3 py-2.5 text-xs sm:ml-auto sm:w-auto"
                     >
-                      <XCircle className="h-3.5 w-3.5" />
+                      <XCircle className="h-4 w-4 shrink-0" />
                       Cancel Order
                     </button>
                   )}
@@ -216,26 +251,35 @@ export default function MyOrdersPage() {
         </div>
       )}
 
-      {/* Dedicated PDF File Section in Order Section */}
-      <section className="liquid-glass rounded-3xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
+      {/* PDF File Section */}
+      <section className="liquid-glass min-w-0 space-y-4 rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+        <div className="flex min-w-0 flex-col gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300">
               <FileText className="h-5 w-5" />
             </span>
-            <div>
-              <h2 className="font-display text-lg font-bold text-white">
+
+            <div className="min-w-0">
+              <h2 className="font-display text-base font-bold text-white sm:text-lg">
                 Order PDF File Section
               </h2>
-              <p className="text-xs text-slate-400">
-                Preview auto-generated order invoices or attach your custom PDF document here
+
+              <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                Preview auto-generated order invoices or attach your custom PDF
+                document here.
               </p>
             </div>
           </div>
 
-          <label className="glass-btn-secondary cursor-pointer text-xs">
-            <Upload className="h-3.5 w-3.5 text-cyan-300" />
-            {customPdfName ? `Loaded: ${customPdfName}` : 'Attach / Preview Custom PDF'}
+          <label className="glass-btn-secondary flex w-full min-w-0 cursor-pointer items-center justify-center gap-2 px-3 py-3 text-xs sm:w-auto sm:max-w-full">
+            <Upload className="h-4 w-4 shrink-0 text-cyan-300" />
+
+            <span className="min-w-0 truncate">
+              {customPdfName
+                ? `Loaded: ${customPdfName}`
+                : "Attach / Preview Custom PDF"}
+            </span>
+
             <input
               type="file"
               accept="application/pdf"
@@ -245,31 +289,39 @@ export default function MyOrdersPage() {
           </label>
         </div>
 
+        {/* PDF Preview */}
         {pdfPreviewUrl ? (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-300">
-              <span className="font-mono text-cyan-300">{pdfPreviewTitle}</span>
+          <div className="min-w-0 space-y-3">
+            <div className="flex min-w-0 items-center justify-between gap-3 text-xs text-slate-300">
+              <span className="min-w-0 truncate font-mono text-cyan-300">
+                {pdfPreviewTitle}
+              </span>
+
               <a
                 href={pdfPreviewUrl}
                 download={pdfPreviewTitle}
-                className="text-cyan-300 hover:underline"
+                className="shrink-0 text-cyan-300 hover:underline"
               >
                 Save PDF
               </a>
             </div>
+
             <iframe
               src={pdfPreviewUrl}
               title={pdfPreviewTitle}
-              className="h-[480px] w-full rounded-2xl border border-white/15 bg-slate-900"
+              className="h-[350px] w-full rounded-xl border border-white/15 bg-slate-900 sm:h-[480px] sm:rounded-2xl"
             />
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-white/20 bg-white/[0.03] p-8 text-center text-xs text-slate-400">
-            Click <strong className="text-slate-200">Preview PDF</strong> on any order above to generate &amp; inspect its invoice live, or upload a custom PDF document.
+          <div className="rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-5 text-center text-xs leading-relaxed text-slate-400 sm:rounded-2xl sm:p-8">
+            Click <strong className="text-slate-200">Preview PDF</strong> on any
+            order above to generate and inspect its invoice live, or upload a
+            custom PDF document.
           </div>
         )}
       </section>
 
+      {/* Payment Modal */}
       {paymentOrder && (
         <FakePaymentModal
           open={Boolean(paymentOrder)}

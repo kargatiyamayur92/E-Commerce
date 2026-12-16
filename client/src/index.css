@@ -331,3 +331,330 @@ header {
     rgba(175, 119, 60, 0.627)
   );
 }
+
+/* =========================================
+   RESPONSIVE DESIGN - TABLET & MOBILE
+========================================= */
+
+/* Prevent horizontal overflow */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+/* Buttons */
+button,
+.login,
+.explorecatalogbtn {
+  touch-action: manipulation;
+}
+
+.login {
+  margin-left: 1rem;
+  font-size: 1rem;
+}
+
+/* =========================================
+   TABLET - 768px
+========================================= */
+
+@media screen and (max-width: 768px) {
+ 
+  .login {
+    height: auto;
+    padding: 0.6rem 1rem;
+    font-size: 0.95rem;
+    margin-left: 0.5rem;
+  }
+
+  .explorecatalogbtn {
+    padding: 0.85rem 1.3rem;
+    gap: 0.7rem;
+    font-size: 15px;
+  }
+
+  .card {
+    border-radius: 1rem;
+  }
+
+  /* Responsive typography */
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+  }
+
+  h3 {
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+  }
+}
+
+/* =========================================
+   MOBILE - 550px
+========================================= */
+
+@media screen and (max-width: 550px) {
+  html {
+    font-size: 14px;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  header {
+    width: 100%;
+  }
+
+  .WebsiteName {
+    font-size: clamp(1.2rem, 5vw, 1.7rem);
+  }
+
+  .login {
+    height: 2.5rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.9rem;
+    border-radius: 0.6rem;
+  }
+
+  .explorecatalogbtn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.85rem 1rem;
+    font-size: 14px;
+  }
+
+  /* Mobile typography */
+  h1 {
+    font-size: clamp(1.8rem, 8vw, 2.5rem);
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-size: clamp(1.4rem, 6vw, 1.9rem);
+    line-height: 1.3;
+  }
+
+  p {
+    line-height: 1.6;
+  }
+
+  /* Mobile cards */
+  .card {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0.9rem;
+  }
+
+  /* Inputs */
+  .glass-input {
+    padding: 0.75rem 0.85rem;
+    font-size: 16px;
+  }
+
+  /* Buttons */
+  .glass-btn-primary,
+  .glass-btn-secondary,
+  .glass-btn-danger {
+    min-height: 42px;
+    padding: 0.7rem 1rem;
+    font-size: 13px;
+  }
+
+  /* Glass surfaces */
+  .liquid-glass,
+  .liquid-glass-interactive {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Pew-pew animation */
+  .fx-pewpew {
+    font-size: 23px;
+    letter-spacing: 0.03em;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .fx-pewpew b {
+    font-size: 23px;
+  }
+
+  /* Tables */
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE - 380px
+========================================= */
+
+@media screen and (max-width: 380px) {
+  html {
+    font-size: 13px;
+  }
+
+  .WebsiteName {
+    font-size: 1.2rem;
+  }
+
+  .login {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .explorecatalogbtn {
+    padding: 0.75rem;
+    font-size: 13px;
+  }
+
+  .fx-pewpew,
+  .fx-pewpew b {
+    font-size: 19px;
+  }
+
+  .glass-btn-primary,
+  .glass-btn-secondary,
+  .glass-btn-danger {
+    padding: 0.65rem 0.75rem;
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   VERY SMALL SCREENS
+========================================= */
+
+@media screen and (max-width: 320px) {
+  .WebsiteName {
+    font-size: 1rem;
+  }
+
+  .login {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .fx-pewpew,
+  .fx-pewpew b {
+    font-size: 17px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Global responsive improvements */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 640px) {
+  .explorecatalogbtn {
+    min-height: 46px;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    font-size: 14px;
+  }
+
+  .login {
+    height: auto;
+    margin-left: 0;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.9rem;
+  }
+
+  .fx-pewpew {
+    max-width: 100%;
+    flex-wrap: wrap;
+    font-size: 23px;
+  }
+}
+
+/* Prevent wide tables from breaking the page */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive table {
+  min-width: 600px;
+}

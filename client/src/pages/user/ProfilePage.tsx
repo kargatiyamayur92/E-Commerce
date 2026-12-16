@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -8,7 +9,6 @@ import {
   ShieldAlert,
   Save,
   KeyRound,
-  Pencil,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
@@ -64,8 +64,6 @@ export default function ProfilePage() {
     }
   };
 
-  
-
   const handleDeleteAddress = async (id: number) => {
     try {
       await addressApi.remove(id);
@@ -92,17 +90,17 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="space-y-8">
-      <h1 className="font-display text-3xl font-bold text-white">My Profile</h1>
+    <div className="space-y-6 sm:space-y-8">
+      <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+        My Profile
+      </h1>
 
-      {/* Dedicated User Image Section */}
       <UserImageSection />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Account Details */}
+      <div className="grid min-w-0 gap-5 lg:grid-cols-2">
         <form
           onSubmit={handleUpdateName}
-          className="liquid-glass rounded-2xl p-6 space-y-4"
+          className="liquid-glass min-w-0 space-y-4 rounded-2xl p-4 sm:p-6"
         >
           <h2 className="font-display text-lg font-semibold text-white">
             Account Information
@@ -120,8 +118,8 @@ export default function ProfilePage() {
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
               <label className="mb-1 block text-xs text-slate-400">Email</label>
               <input
                 disabled
@@ -129,7 +127,7 @@ export default function ProfilePage() {
                 className="glass-input opacity-70"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="mb-1 block text-xs text-slate-400">
                 Mobile
               </label>
@@ -141,27 +139,30 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
             <button
               type="submit"
               disabled={saving}
-              className="glass-btn-secondary p-4 "
+              className="glass-btn-secondary w-full sm:w-auto"
             >
               <Save className="h-4 w-4" />
               {saving ? "Saving..." : "Save Changes"}
             </button>
-            <Link to="/forgot-password" className="glass-btn-secondary">
+
+            <Link
+              to="/forgot-password"
+              className="glass-btn-secondary w-full sm:w-auto"
+            >
               <KeyRound className="h-4 w-4 text-cyan-300" />
               Change Password (OTP)
             </Link>
           </div>
         </form>
 
-        {/* Danger Zone */}
-        <div className="liquid-glass flex flex-col justify-between rounded-2xl p-6">
+        <div className="liquid-glass flex min-w-0 flex-col justify-between rounded-2xl p-4 sm:p-6">
           <div>
             <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-rose-300">
-              <ShieldAlert className="h-5 w-5" />
+              <ShieldAlert className="h-5 w-5 shrink-0" />
               Account Security &amp; Status
             </h2>
             <p className="mt-2 text-sm text-slate-400">
@@ -170,7 +171,7 @@ export default function ProfilePage() {
                 {user?.role || "USER"}
               </span>
             </p>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
               Deactivating your account will disable sign-in immediately while
               preserving past order records.
             </p>
@@ -179,26 +180,26 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={handleDeactivate}
-            className="glass-btn-danger mt-6 w-fit"
+            className="glass-btn-danger mt-6 w-full sm:w-fit"
           >
             Deactivate Account
           </button>
         </div>
       </div>
 
-      {/* Saved Addresses */}
-      <section className="liquid-glass rounded-2xl p-6">
-        <div className="mb-4 flex items-center justify-between">
+      <section className="liquid-glass rounded-2xl p-4 sm:p-6">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-white">
-            <MapPin className="h-5 w-5 text-cyan-300" />
+            <MapPin className="h-5 w-5 shrink-0 text-cyan-300" />
             Saved Addresses
           </h2>
+
           <button
             type="button"
             onClick={() => dispatch(openSidebarForm("quick-address"))}
-            className="glass-btn-secondary px-5.5 py-2 text-lg"
+            className="glass-btn-secondary w-full px-4 py-2 sm:w-auto"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4" />
             Add Address
           </button>
         </div>
@@ -209,25 +210,28 @@ export default function ProfilePage() {
             form to create one.
           </p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {addresses.map((addr) => (
               <div
                 key={addr.id}
-                className={`rounded-2xl border p-4 ${
+                className={`min-w-0 rounded-2xl border p-4 ${
                   addr.isDefault
                     ? "border-cyan-400/50 bg-cyan-500/10"
                     : "border-white/10 bg-white/5"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-semibold text-white">{addr.fullName}</p>
+                  <p className="break-words font-semibold text-white">
+                    {addr.fullName}
+                  </p>
                   {addr.isDefault && (
-                    <span className="rounded-full bg-cyan-500/25 px-2 py-0.5 text-[10px] font-semibold text-cyan-200">
+                    <span className="shrink-0 rounded-full bg-cyan-500/25 px-2 py-0.5 text-[10px] font-semibold text-cyan-200">
                       Default
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-slate-300">
+
+                <p className="mt-1 break-words text-xs text-slate-300">
                   {addr.addressLine}
                 </p>
                 <p className="text-xs text-slate-400">
@@ -242,18 +246,18 @@ export default function ProfilePage() {
                     <button
                       type="button"
                       onClick={() => handleSetDefault(addr.id)}
-                      className="glass-btn-secondary flex-1 px-2.5 py-1.5 text-xs"
+                      className="glass-btn-secondary min-w-0 flex-1 px-2.5 py-2 text-xs"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-cyan-300" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
                       Set Default
                     </button>
                   )}
 
-                  
                   <button
                     type="button"
                     onClick={() => handleDeleteAddress(addr.id)}
-                    className="glass-btn-danger px-2.5 py-1.5 text-xs"
+                    className="glass-btn-danger px-3 py-2"
+                    aria-label="Delete address"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

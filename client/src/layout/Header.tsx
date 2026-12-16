@@ -1,3 +1,4 @@
+
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   ShoppingBag,
@@ -8,7 +9,6 @@ import {
   LogOut,
   Shield,
   SlidersHorizontal,
-  Sparkles,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -27,23 +27,32 @@ export default function Header() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { user, isAuthenticated, userAvatar } = useAppSelector(
-    (state) => state.auth,
-  );
-  const cartCount = useAppSelector((state) =>
-    state.cart.items.reduce((sum, item) => sum + item.quantity, 0),
-  );
-  const wishlistCount = useAppSelector((state) => state.wishlist.items.length);
-  const mobileMenuOpen = useAppSelector((state) => state.ui.mobileMenuOpen);
+  const { user, isAuthenticated } = useAppSelector((state) => state.auth);
 
-  const appName = import.meta.env.VITE_APP_NAME;
+  const cartCount = useAppSelector((state) =>
+    state.cart.items.reduce((sum, item) => sum + item.quantity, 0)
+  );
+
+  const wishlistCount = useAppSelector(
+    (state) => state.wishlist.items.length
+  );
+
+  const mobileMenuOpen = useAppSelector(
+    (state) => state.ui.mobileMenuOpen
+  );
+
+  const appName = import.meta.env.VITE_APP_NAME || "AuraGlass Commerce";
 
   const handleLogout = async () => {
     try {
       await dispatch(logoutUser()).unwrap();
+
       dispatch(resetCartState());
       dispatch(resetWishlistState());
       dispatch(clearOrdersState());
+
+      dispatch(closeMobileMenu());
+
       toast.success("Signed out successfully");
       navigate("/login");
     } catch {
@@ -52,29 +61,46 @@ export default function Header() {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `px-3.5 py-3 text-[1.2rem]  w-max transition rounded-md hover:shadow-[2px_3px_20px_rgb(250,250,250)] hover:text-white hover:-translate-y-1.5 ${
-      isActive ? "text-[#bf3e0e] " : "text-white"
+    `whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition duration-200 lg:px-3.5 lg:py-3 lg:text-base hover:text-white hover:-translate-y-1 ${
+      isActive ? "text-[#bf3e0e]" : "text-white"
     }`;
 
+  const mobileNavLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex w-full items-center rounded-xl px-3.5 py-3 text-sm font-medium transition ${
+      isActive
+        ? "bg-white/10 text-cyan-300"
+        : "text-slate-200 hover:bg-white/10 hover:text-white"
+    }`;
+
+  const closeMenu = () => dispatch(closeMobileMenu());
+
   return (
-    <header className="sticky top-0 z-40 border-b backdrop-blur-2xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8   ">
+    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#1a1a1a]/95 text-white backdrop-blur-2xl">
+
+      {/* Main Header */}
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
+
         {/* Brand */}
         <Link
           to="/"
-          onClick={() => dispatch(closeMobileMenu())}
-          className="flex -ml-[2rem] items-center gap-2.5"
+          onClick={closeMenu}
+          className="flex min-w-0 max-w-[55%] shrink items-center gap-2 sm:max-w-none sm:gap-2.5"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-white shadow-lg shadow-cyan-500/25">
-            <img src="/favicon.png" alt="" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-white shadow-lg shadow-cyan-500/25 sm:h-10 sm:w-10">
+            <img
+              src="/favicon.png"
+              alt="E-commerce"
+              className="h-full w-full object-contain"
+            />
           </span>
-          <span className="font-display  text-lg font-bold tracking-tight text-[#ffffff]">
-            <div
-              className="fx-pewpew"
+
+          <span className="min-w-0 overflow-hidden font-display text-sm font-bold tracking-tight text-white sm:text-base lg:text-lg">
+            <span
+              className="fx-pewpew max-w-full overflow-hidden"
               role="img"
-              aria-label={import.meta.env.VITE_APP_NAME}
+              aria-label={appName}
             >
-              {import.meta.env.VITE_APP_NAME.split("").map((char, index) => (
+              {appName.split("").map((char, index) => (
                 <b
                   className="WebsiteName"
                   key={index}
@@ -84,31 +110,36 @@ export default function Header() {
                   {char === " " ? "\u00A0" : char}
                 </b>
               ))}
-            </div>
+            </span>
           </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center md:flex">
+        {/* Desktop Navigation */}
+        <nav className="hidden items-center gap-1 lg:flex">
           <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
+
           <NavLink to="/products" className={navLinkClass}>
             Shop
           </NavLink>
+
           {isAuthenticated && (
             <>
               <NavLink to="/my-orders" className={navLinkClass}>
                 My Orders
               </NavLink>
+
               <NavLink to="/wishlist" className={navLinkClass}>
                 Wishlist
               </NavLink>
+
               <NavLink to="/profile" className={navLinkClass}>
                 Profile
               </NavLink>
             </>
           )}
+
           {user?.role === "ADMIN" && (
             <NavLink to={ADMIN_BASE_PATH} className={navLinkClass}>
               <span className="inline-flex items-center gap-1.5 text-cyan-300">
@@ -119,23 +150,28 @@ export default function Header() {
           )}
         </nav>
 
-        {/* Actions */}
-        <div className="flex items-center gap-5">
+        {/* Header Actions */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
+
+          {/* Filter */}
           <button
             type="button"
             onClick={() => dispatch(openSidebarForm("filter"))}
             title="Open Sidebar Filter Form"
-            className="hidden rounded-xl  border-white border-2  p-2 text-white transition hover:shadow-[2px_3px_20px_rgb(250,250,250)] hover:bg-[#0667e6a5]  sm:inline-flex hover:-translate-y-1.5 "
+            aria-label="Open filters"
+            className="hidden rounded-xl border border-white/30 p-2 text-white transition hover:bg-cyan-600/30 hover:shadow-lg sm:inline-flex"
           >
-            <SlidersHorizontal className="h-5 w-5" />
+            <SlidersHorizontal className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
 
+          {/* Wishlist */}
           <Link
             to="/wishlist"
             aria-label="Wishlist"
-            className="hover:-translate-y-1.5  relative rounded-xl border-white border-2  p-2 text-white transition hover:shadow-[2px_3px_20px_rgb(250,250,250)] hover:bg-[#ff5888]  "
+            className="relative rounded-xl border border-white/30 p-2 text-white transition hover:bg-[#ff5888] sm:p-2.5"
           >
-            <Heart className="h-5 w-5" />
+            <Heart className="h-4 w-4 sm:h-5 sm:w-5" />
+
             {wishlistCount > 0 && (
               <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
                 {wishlistCount}
@@ -143,12 +179,14 @@ export default function Header() {
             )}
           </Link>
 
+          {/* Cart */}
           <Link
             to="/cart"
             aria-label="Cart"
-            className="hover:-translate-y-1.5  relative rounded-xl border-white border-2  p-2 text-white transition hover:shadow-[2px_3px_20px_rgb(250,250,250)] hover:bg-[#afca00] "
+            className="relative rounded-xl border border-white/30 p-2 text-white transition hover:bg-[#afca00] sm:p-2.5"
           >
-            <ShoppingBag className="h-5 w-5" />
+            <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" />
+
             {cartCount > 0 && (
               <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cyan-500 px-1 text-[10px] font-bold text-slate-950">
                 {cartCount}
@@ -156,46 +194,56 @@ export default function Header() {
             )}
           </Link>
 
+          {/* Authenticated User */}
           {isAuthenticated ? (
-            <div className="hidden items-center gap-2 sm:flex ">
+            <div className="hidden items-center gap-2 sm:flex">
               <Link
                 to="/profile"
-                className=" hover:-translate-y-1.5  flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-medium text-slate-200 transition hover:bg-white/15 hover:shadow-[2px_3px_20px_rgb(250,250,250)]"
+                className="flex max-w-[130px] items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-2 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/15 sm:px-3"
               >
-                <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-lg bg-cyan-500/20 text-cyan-300">
-                  {userAvatar ? (
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-cyan-500/20 text-cyan-300">
+                  {user?.image ? (
                     <img
-                      src={userAvatar}
-                      alt={user?.name}
+                      src={user.image}
+                      alt={user?.name || "User"}
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <UserIcon className="h-4.5 w-4.5" />
+                    <UserIcon className="h-4 w-4" />
                   )}
                 </span>
-                <span className="max-w-[90px] truncate ">{user?.name}</span>
+
+                <span className="max-w-[75px] truncate">
+                  {user?.name}
+                </span>
               </Link>
+
               <button
                 type="button"
                 onClick={handleLogout}
                 title="Sign out"
-                className=" hover:-translate-y-1.5  hover:bg-[#d30101] rounded-xl border border-white/15 bg-white/5 p-2 text-slate-300 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200 hover:shadow-[2px_3px_20px_rgb(250,250,250)]"
+                aria-label="Sign out"
+                className="rounded-xl border border-white/15 bg-white/5 p-2 text-slate-300 transition hover:border-rose-400/40 hover:bg-rose-500/20 hover:text-rose-200"
               >
                 <LogOut className="h-4 w-4" />
               </button>
             </div>
           ) : (
-            <Link to="/login" className="login">
+            <Link
+              to="/login"
+              className="login hidden sm:inline-flex"
+            >
               Sign In
             </Link>
           )}
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile / Tablet Menu Toggle */}
           <button
             type="button"
             onClick={() => dispatch(toggleMobileMenu())}
-            className="rounded-xl border border-white/15 bg-white/5 p-2 text-slate-200 md:hidden"
-            aria-label="Toggle Menu"
+            className="rounded-xl border border-white/15 bg-white/5 p-2 text-slate-200 transition hover:bg-white/10 lg:hidden"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" />
@@ -206,75 +254,81 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Dropdown */}
+      {/* Mobile / Tablet Dropdown */}
       {mobileMenuOpen && (
-        <div className="liquid-glass-strong border-t border-white/10 px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-1.5 bg-red-900`">
+        <div className="liquid-glass-strong border-t border-white/10 px-3 py-4 sm:px-6 lg:hidden">
+          <nav className="mx-auto flex max-w-7xl flex-col gap-1.5">
+
             <NavLink
               to="/"
               end
-              onClick={() => dispatch(closeMobileMenu())}
-              className={navLinkClass}
+              onClick={closeMenu}
+              className={mobileNavLinkClass}
             >
               Home
             </NavLink>
+
             <NavLink
               to="/products"
-              onClick={() => dispatch(closeMobileMenu())}
-              className={navLinkClass}
+              onClick={closeMenu}
+              className={mobileNavLinkClass}
             >
               Shop
             </NavLink>
+
             <button
               type="button"
               onClick={() => {
-                dispatch(closeMobileMenu());
+                closeMenu();
                 dispatch(openSidebarForm("filter"));
               }}
-              className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-left text-sm font-medium text-slate-300 hover:bg-white/10"
+              className="flex w-full items-center gap-2 rounded-xl px-3.5 py-3 text-left text-sm font-medium text-slate-200 transition hover:bg-white/10"
             >
               <SlidersHorizontal className="h-4 w-4 text-cyan-300" />
               Smart Filter Sidebar
             </button>
+
             {isAuthenticated ? (
               <>
                 <NavLink
                   to="/my-orders"
-                  onClick={() => dispatch(closeMobileMenu())}
-                  className={navLinkClass}
+                  onClick={closeMenu}
+                  className={mobileNavLinkClass}
                 >
                   My Orders
                 </NavLink>
+
                 <NavLink
                   to="/wishlist"
-                  onClick={() => dispatch(closeMobileMenu())}
-                  className={navLinkClass}
+                  onClick={closeMenu}
+                  className={mobileNavLinkClass}
                 >
                   Wishlist
                 </NavLink>
+
                 <NavLink
                   to="/profile"
-                  onClick={() => dispatch(closeMobileMenu())}
-                  className={navLinkClass}
+                  onClick={closeMenu}
+                  className={mobileNavLinkClass}
                 >
                   Profile
                 </NavLink>
+
                 {user?.role === "ADMIN" && (
                   <NavLink
                     to={ADMIN_BASE_PATH}
-                    onClick={() => dispatch(closeMobileMenu())}
-                    className={navLinkClass}
+                    onClick={closeMenu}
+                    className={mobileNavLinkClass}
                   >
-                    Encrypted Admin Panel
+                    <Shield className="mr-2 h-4 w-4 text-cyan-300" />
+                    Admin Panel
                   </NavLink>
                 )}
+
                 <button
                   type="button"
-                  onClick={() => {
-                    dispatch(closeMobileMenu());
-                    handleLogout();
-                  }}
-                  className="mt-2 glass-btn-danger w-full"
+                  onClick={handleLogout}
+                  className="glass-btn-danger mt-2 w-full justify-center"
                 >
                   <LogOut className="h-4 w-4" />
                   Sign Out
@@ -283,13 +337,13 @@ export default function Header() {
             ) : (
               <Link
                 to="/login"
-                onClick={() => dispatch(closeMobileMenu())}
-                className="mt-2 glass-btn-primary w-full"
+                onClick={closeMenu}
+                className="glass-btn-primary mt-2 w-full justify-center"
               >
                 Sign In / Register
               </Link>
             )}
-          </div>
+          </nav>
         </div>
       )}
     </header>

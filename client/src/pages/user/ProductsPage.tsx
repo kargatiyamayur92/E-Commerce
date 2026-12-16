@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo } from "react";
 import { Search, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
@@ -66,12 +67,12 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-4xl font-bold text-white">
+          <h1 className="font-display text-2xl font-bold text-white sm:text-4xl">
             All Products
           </h1>
-          <p className="text-md text-white">
+          <p className="text-sm text-white sm:text-base">
             Showing {filteredProducts.length} products
           </p>
         </div>
@@ -79,24 +80,23 @@ export default function ProductsPage() {
         <button
           type="button"
           onClick={() => dispatch(openSidebarForm("filter"))}
-          className="glass-btn-secondary lg:hidden"
+          className="glass-btn-secondary w-full sm:w-auto lg:hidden"
         >
           <SlidersHorizontal className="h-4 w-4 text-cyan-300" />
           Filters
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-4 ">
-        {/* Attractive Persistent Sidebar Form (Desktop) */}
-        <aside className="liquid-glass hidden h-fit w-fit rounded-2xl p-5 -ml-20  lg:sticky lg:top-24 lg:block">
-          <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-4">
+        <aside className="liquid-glass hidden h-fit rounded-2xl p-5 lg:sticky lg:top-24 lg:block">
+          <div className="mb-4 flex items-center justify-between gap-2 border-b border-white/10 pb-3">
             <h2 className="font-display text-base font-semibold text-white">
               Filter Products
             </h2>
             <button
               type="button"
               onClick={() => dispatch(resetFilters())}
-              className="inline-flex items-center text-md gap-1  text-cyan-300 hover:underline"
+              className="inline-flex items-center gap-1 text-sm text-cyan-300 hover:underline"
             >
               <RotateCcw className="h-4 w-4" />
               Reset
@@ -120,14 +120,14 @@ export default function ProductsPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-lg font-medium text-slate-300">
+              <label className="mb-2 block text-base font-medium text-slate-300">
                 Categories
               </label>
-              <div className=" flex-col space-y-2 ">
+              <div className="space-y-2">
                 <button
                   type="button"
                   onClick={() => dispatch(setSelectedCategoryId(null))}
-                  className={`w-full rounded-xl px-3 py-2 text-left text-md font-medium transition ${
+                  className={`w-full rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
                     selectedCategoryId === null
                       ? "border border-cyan-400/50 bg-cyan-500/20 text-cyan-100"
                       : "text-slate-300 hover:bg-white/10"
@@ -135,12 +135,13 @@ export default function ProductsPage() {
                 >
                   All Categories
                 </button>
+
                 {categories.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => dispatch(setSelectedCategoryId(cat.id))}
-                    className={`w-full rounded-xl px-3 py-2 text-left text-md font-medium transition  ${
+                    className={`w-full rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
                       selectedCategoryId === cat.id
                         ? "border border-cyan-400/50 bg-cyan-500/20 text-cyan-100"
                         : "text-slate-300 hover:bg-white/10"
@@ -153,7 +154,7 @@ export default function ProductsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-lg font-medium text-slate-300">
+              <label className="mb-1.5 block text-base font-medium text-slate-300">
                 Sort Order
               </label>
               <select
@@ -169,30 +170,18 @@ export default function ProductsPage() {
                     ),
                   )
                 }
-                className="glass-input bg-slate-900 p-4 text-md"
+                className="glass-input bg-slate-900 p-3 text-sm"
               >
-                <option value="featured" className="bg-transparent text-white">
-                  Featured
-                </option>
-                <option value="price-asc" className="bg-transparent text-white">
-                  Price: Low to High
-                </option>
-                <option
-                  value="price-desc"
-                  className="bg-transparent text-white"
-                >
-                  Price: High to Low
-                </option>
-                <option value="name" className="bg-transparent text-white">
-                  Name: A–Z
-                </option>
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="name">Name: A–Z</option>
               </select>
             </div>
           </div>
         </aside>
 
-        {/* Product Grid */}
-        <div className="lg:col-span-3">
+        <div className="min-w-0 lg:col-span-3">
           {loading ? (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, idx) => (
@@ -203,13 +192,13 @@ export default function ProductsPage() {
               ))}
             </div>
           ) : filteredProducts.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           ) : (
-            <div className="liquid-glass rounded-2xl p-12 text-center">
+            <div className="liquid-glass rounded-2xl p-8 text-center sm:p-12">
               <p className="text-sm text-slate-300">
                 No products match your current filters.
               </p>
