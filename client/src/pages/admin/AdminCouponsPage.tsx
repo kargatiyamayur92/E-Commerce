@@ -236,13 +236,13 @@ export default function AdminCouponsPage() {
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-4"
               >
                 <div>
-                  <span className="font-mono text-sm font-bold text-cyan-300">
+                  <span className="font-mono text-md font-bold text-cyan-300">
                     {c.code}
                   </span>
 
-                  <p className="text-xs text-slate-300">{c.description}</p>
+                  <p className="text-md text-slate-300">{c.description}</p>
 
-                  <p className="mt-1 text-[11px] text-slate-400">
+                  <p className="mt-1 text-sm text-slate-400">
                     {c.discountType === 'PERCENTAGE'
                       ? `${c.discountValue}% off`
                       : `₹${c.discountValue} off`}{' '}

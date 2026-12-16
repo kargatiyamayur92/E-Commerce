@@ -266,10 +266,56 @@ const getInventoryReport = AsyncHandaler(async (req, res) => {
 
 })
 
+const ToggleUserActive = AsyncHandaler(async (req, res) => {
+
+    if (req.user?.role !== "ADMIN") {
+        throw new apierror(403, "Unauthorised access")
+    }
+
+    const { isActive } = req.body
+
+    const id = req.params?.id
+
+    if (!id) {
+        throw new apierror(404, "Id not found")
+    }
+
+    const user = await prisma.user.findFirst(
+        {
+            where: {
+                id: Number(id)
+            }
+        }
+    )
+
+    if (!user) {
+        throw new apierror(404, "User not found")
+    }
+
+    const update_isActive = await prisma.user.update(
+        {
+            data: {
+                isActive: isActive ? true : false
+            },
+            where: {
+                id: Number(id)
+            }
+        }
+    )
+
+    res
+        .status(200)
+        .json(
+            new apiresponse(200, `${update_isActive.name} Account is ${update_isActive.isActive ? "Activated" : "De-Activated"} `, update_isActive)
+        )
+
+})
+
 
 export {
     getDashboardStats,
     getAllUsers,
     updateUserRole,
-    getInventoryReport
+    getInventoryReport,
+    ToggleUserActive
 }

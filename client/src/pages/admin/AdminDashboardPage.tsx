@@ -156,7 +156,7 @@ export default function AdminDashboardPage() {
         className="liquid-glass flex flex-wrap items-end gap-3 rounded-2xl p-4"
         aria-label="Dashboard date filters"
       >
-        <label className="min-w-36 flex-1 text-xs text-slate-400">
+        <label className="min-w-36 flex-1 text-sm text-[#fff]">
           Reporting period
           <select
             value={period}

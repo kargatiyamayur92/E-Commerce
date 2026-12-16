@@ -4,7 +4,11 @@ import prisma from '../config/index.js';
 import apierror from '../utils/apierror.js';
 import apiresponse from '../utils/apiresponse.js';
 import AsyncHandaler from '../utils/AsyncHandaler.js';
-import fs from 'fs'
+import fs, { stat, Stats } from 'fs'
+import type { ProductStatus } from '../generated/prisma/enums.js';
+
+const allowedStatuses = ["ACTIVE", "INACTIVE", "OUT_OF_STOCK", "DRAFT"];
+
 
 /** Create a product with its category and any supplied images or variants. */
 const createProduct = AsyncHandaler(async (req, res) => {
@@ -100,7 +104,7 @@ const getAllProducts = AsyncHandaler(async (req, res) => {
                 images: true,
                 variants: true,
                 category: true,
-                reviews:true
+                reviews: true
             }
         }
     )
@@ -351,6 +355,10 @@ const updateProductStatus = AsyncHandaler(async (req, res) => {
 
     const { status } = req.body
 
+    if (!allowedStatuses.includes(status.status)) {
+        throw new apierror(400, "Invalid product status");
+    }
+
     const check_product = await prisma.product.findFirst(
         {
             where: {
@@ -358,6 +366,7 @@ const updateProductStatus = AsyncHandaler(async (req, res) => {
             }
         }
     )
+
 
     if (!check_product) {
         throw new apierror(404, "Product is not exist")
@@ -369,7 +378,7 @@ const updateProductStatus = AsyncHandaler(async (req, res) => {
                 id: Number(id)
             },
             data: {
-                status: "ACTIVE"
+                status: status?.status as ProductStatus
             }
         }
     )

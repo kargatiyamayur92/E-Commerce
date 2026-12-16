@@ -118,8 +118,6 @@ const login = AsyncHandaler(async (req: Request, res: Response) => {
 
   let Attempt = await redis.get(Login_Count(mobileOremail));
 
-  console.log(Attempt)
-
   if (Number(Attempt) > Number(process.env.LOGIN_ATTEMPT)) {
     let ttl = await redis.ttl(Login_Count(mobileOremail))
     throw new apierror(401, `You cross your login attempts, try after ${formatTime(ttl)} minuts`)

@@ -20,4 +20,13 @@ export const adminApi = {
 
   getInventory: () =>
     axiosInstance.get<ApiResponse<Product[]>>('/admin/inventory'),
+
+  toggleUserActive: (id: number, isActive: boolean) => {
+    axiosInstance.patch<ApiResponse<DashboardStats>>(`admin/ToggleUserActive/${id}`,
+      
+        isActive
+      
+    )
+  }
+
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2, Upload, Pencil, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { productApi } from "../../api/product.api";
@@ -14,6 +14,8 @@ export default function AdminProductsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState<number | null>(null);
+
+  const isEditing = editingId !== null;
 
   const [form, setForm] = useState({
     name: "",
@@ -132,7 +134,7 @@ export default function AdminProductsPage() {
 
   const handleStatusUpdate = async (id: number, status: ProductStatus) => {
     setUpdatingStatus(id);
-
+    console.log(status);
     try {
       await productApi.updateStatus(id, { status });
 
@@ -266,17 +268,24 @@ export default function AdminProductsPage() {
             />
           </div>
 
-          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-cyan-400/40 bg-cyan-500/10 p-3 text-xs text-cyan-200 hover:bg-cyan-500/15">
+          <label
+            className={`flex items-center justify-center gap-2 rounded-xl border border-dashed p-3 text-xs ${
+              isEditing
+                ? "cursor-not-allowed border-gray-500/40 bg-gray-500/10 text-gray-400"
+                : "cursor-pointer border-cyan-400/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/15"
+            }`}
+          >
             <Upload className="h-4 w-4" />
             {imageFile
               ? imageFile.name
-              : editingId !== null
-                ? "Replace Product Image (Optional)"
+              : isEditing
+                ? "Image editing disabled"
                 : "Upload Product Image (productimage)"}
 
             <input
               type="file"
               accept="image/*"
+              disabled={isEditing}
               onChange={(e) => setImageFile(e.target.files?.[0] || null)}
               className="hidden"
             />
