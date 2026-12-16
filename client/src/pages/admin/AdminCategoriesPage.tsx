@@ -176,7 +176,7 @@ export default function AdminCategoriesPage() {
                   <button
                     type="button"
                     onClick={() => handleEdit(cat)}
-                    className="glass-btn-secondary flex h-9 w-9 items-center justify-center"
+                    className="glass-btn-secondary flex  h-9  items-center justify-center"
                     title="Edit Category"
                     aria-label="Edit Category"
                   >
@@ -186,7 +186,7 @@ export default function AdminCategoriesPage() {
                   <button
                     type="button"
                     onClick={() => handleDelete(cat.id)}
-                    className="glass-btn-danger flex h-9 w-9 items-center justify-center"
+                    className="glass-btn-danger flex h-9 items-center justify-center"
                     title="Delete Category"
                     aria-label="Delete Category"
                   >
