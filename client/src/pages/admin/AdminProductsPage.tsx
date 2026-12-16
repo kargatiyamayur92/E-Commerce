@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Trash2, Upload, Pencil, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { productApi } from "../../api/product.api";
@@ -134,7 +134,7 @@ export default function AdminProductsPage() {
 
   const handleStatusUpdate = async (id: number, status: ProductStatus) => {
     setUpdatingStatus(id);
-    console.log(status);
+
     try {
       await productApi.updateStatus(id, { status });
 
@@ -165,22 +165,28 @@ export default function AdminProductsPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-        Manage Products
-      </h1>
+    <div className="w-full min-w-0 space-y-6 sm:space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+          Manage Products
+        </h1>
+        <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+          Create, edit and manage your product catalog.
+        </p>
+      </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:gap-6 xl:grid-cols-3">
         {/* Create / Update Product Form */}
         <form
           onSubmit={handleCreate}
-          className="liquid-glass h-fit rounded-2xl p-6 space-y-4"
+          className="liquid-glass flex h-fit min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-6 xl:col-span-1"
         >
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-white">
             {editingId !== null ? (
-              <Pencil className="h-4 w-4 text-cyan-300" />
+              <Pencil className="h-4 w-4 shrink-0 text-cyan-300" />
             ) : (
-              <Plus className="h-4 w-4 text-cyan-300" />
+              <Plus className="h-4 w-4 shrink-0 text-cyan-300" />
             )}
             {editingId !== null ? "Edit Product" : "Add New Product"}
           </h2>
@@ -190,7 +196,7 @@ export default function AdminProductsPage() {
             placeholder="Product Name"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="glass-input"
+            className="glass-input w-full min-w-0"
           />
 
           <input
@@ -198,7 +204,7 @@ export default function AdminProductsPage() {
             placeholder="Brand"
             value={form.brand}
             onChange={(e) => setForm({ ...form, brand: e.target.value })}
-            className="glass-input"
+            className="glass-input w-full min-w-0"
           />
 
           <select
@@ -206,7 +212,7 @@ export default function AdminProductsPage() {
             value={form.categoryId}
             disabled={editingId !== null}
             onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-            className="glass-input bg-slate-900"
+            className="glass-input w-full min-w-0 bg-slate-900"
           >
             <option value="">Select Category</option>
             {categories.map((c) => (
@@ -218,21 +224,21 @@ export default function AdminProductsPage() {
 
           <textarea
             required
-            rows={2}
+            rows={3}
             placeholder="Description"
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className="glass-input"
+            className="glass-input w-full min-w-0 resize-y"
           />
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input
               required
               placeholder="SKU (e.g. SKU-01)"
               value={form.sku}
               disabled={editingId !== null}
               onChange={(e) => setForm({ ...form, sku: e.target.value })}
-              className="glass-input"
+              className="glass-input w-full min-w-0"
             />
 
             <input
@@ -242,18 +248,18 @@ export default function AdminProductsPage() {
               value={form.stock}
               disabled={editingId !== null}
               onChange={(e) => setForm({ ...form, stock: e.target.value })}
-              className="glass-input"
+              className="glass-input w-full min-w-0"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input
               required
               type="number"
               placeholder="Price (₹)"
               value={form.price}
               onChange={(e) => setForm({ ...form, price: e.target.value })}
-              className="glass-input"
+              className="glass-input w-full min-w-0"
             />
 
             <input
@@ -264,23 +270,25 @@ export default function AdminProductsPage() {
               onChange={(e) =>
                 setForm({ ...form, comparePrice: e.target.value })
               }
-              className="glass-input"
+              className="glass-input w-full min-w-0"
             />
           </div>
 
           <label
-            className={`flex items-center justify-center gap-2 rounded-xl border border-dashed p-3 text-xs ${
+            className={`flex min-w-0 min-h-12 items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed p-3 text-xs ${
               isEditing
                 ? "cursor-not-allowed border-gray-500/40 bg-gray-500/10 text-gray-400"
                 : "cursor-pointer border-cyan-400/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/15"
             }`}
           >
-            <Upload className="h-4 w-4" />
-            {imageFile
-              ? imageFile.name
-              : isEditing
-                ? "Image editing disabled"
-                : "Upload Product Image (productimage)"}
+            <Upload className="h-4 w-4 shrink-0" />
+            <span className="truncate">
+              {imageFile
+                ? imageFile.name
+                : isEditing
+                  ? "Image editing disabled"
+                  : "Upload Product Image (productimage)"}
+            </span>
 
             <input
               type="file"
@@ -294,7 +302,7 @@ export default function AdminProductsPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="glass-btn-secondary hover:bg-[green] w-full"
+            className="glass-btn-secondary min-h-11 w-full hover:bg-[green] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting
               ? "Saving..."
@@ -307,7 +315,7 @@ export default function AdminProductsPage() {
             <button
               type="button"
               onClick={resetForm}
-              className="glass-btn-danger w-full flex items-center justify-center gap-2"
+              className="glass-btn-danger flex min-h-11 w-full items-center justify-center gap-2"
             >
               <X className="h-4 w-4" />
               Cancel Edit
@@ -316,42 +324,48 @@ export default function AdminProductsPage() {
         </form>
 
         {/* Product List */}
-        <div className="liquid-glass rounded-2xl p-6 xl:col-span-2">
-          <h2 className="mb-4 font-display text-lg font-semibold text-white">
-            Catalog ({products.length})
-          </h2>
+        <section className="liquid-glass min-w-0 overflow-hidden rounded-2xl p-3 sm:p-5 md:p-6 xl:col-span-2">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-semibold text-white">
+              Catalog ({products.length})
+            </h2>
+          </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="w-full min-w-0 overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left text-sm">
               <thead className="border-b border-white/10 text-xs uppercase text-slate-400">
                 <tr>
-                  <th className="pb-3">Product</th>
-                  <th className="pb-3">Brand</th>
-                  <th className="pb-3">Price</th>
-                  <th className="pb-3">Stock</th>
-                  <th className="pb-3">Status</th>
-                  <th className="pb-3 text-right">Action</th>
+                  <th className="whitespace-nowrap pb-3 pr-4">Product</th>
+                  <th className="whitespace-nowrap pb-3 pr-4">Brand</th>
+                  <th className="whitespace-nowrap pb-3 pr-4">Price</th>
+                  <th className="whitespace-nowrap pb-3 pr-4">Stock</th>
+                  <th className="whitespace-nowrap pb-3 pr-4">Status</th>
+                  <th className="whitespace-nowrap pb-3 text-right">Action</th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-white/10">
                 {products.map((p) => (
                   <tr key={p.id}>
-                    <td className="py-3 font-medium text-white">{p.name}</td>
+                    <td className="max-w-44 truncate py-3 pr-4 font-medium text-white">
+                      {p.name}
+                    </td>
 
-                    <td className="py-3 text-slate-400">{p.brand}</td>
+                    <td className="max-w-32 truncate py-3 pr-4 text-slate-400">
+                      {p.brand}
+                    </td>
 
-                    <td className="py-3 text-cyan-300">
+                    <td className="whitespace-nowrap py-3 pr-4 text-cyan-300">
                       {p.variants?.[0]
                         ? formatCurrency(p.variants[0].price)
                         : "—"}
                     </td>
 
-                    <td className="py-3 text-slate-300">
+                    <td className="whitespace-nowrap py-3 pr-4 text-slate-300">
                       {p.variants?.[0]?.stock ?? 0}
                     </td>
 
-                    <td className="py-3">
+                    <td className="py-3 pr-4">
                       <select
                         value={p.status}
                         disabled={updatingStatus === p.id}
@@ -361,7 +375,7 @@ export default function AdminProductsPage() {
                             e.target.value as ProductStatus,
                           )
                         }
-                        className="glass-input bg-slate-900 min-w-32 text-xs"
+                        className="glass-input min-h-10 min-w-36 bg-slate-900 text-xs"
                       >
                         <option value="DRAFT" className="bg-white text-black">
                           DRAFT
@@ -389,19 +403,21 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={() => handleEdit(p)}
-                          className="glass-btn-secondary px-2.5 py-1.5 text-xs"
+                          className="glass-btn-secondary inline-flex min-h-10 min-w-10 items-center justify-center px-2.5 py-1.5 text-xs"
                           title="Edit Product"
+                          aria-label={`Edit ${p.name}`}
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <Pencil className="h-4 w-4" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleDelete(p.id)}
-                          className="glass-btn-danger px-2.5 py-1.5 text-xs"
+                          className="glass-btn-danger inline-flex min-h-10 min-w-10 items-center justify-center px-2.5 py-1.5 text-xs"
                           title="Delete Product"
+                          aria-label={`Delete ${p.name}`}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </td>
@@ -421,7 +437,11 @@ export default function AdminProductsPage() {
               </tbody>
             </table>
           </div>
-        </div>
+
+          <p className="mt-3 text-[11px] text-slate-500 sm:hidden">
+            Swipe horizontally to view all product details.
+          </p>
+        </section>
       </div>
     </div>
   );

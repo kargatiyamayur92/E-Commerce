@@ -4,7 +4,6 @@ import {
   ShoppingCart,
   Package,
   IndianRupee,
-  Lock,
   RefreshCw,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -16,7 +15,6 @@ import {
   formatCurrency,
   getStatusBadgeClass,
 } from "../../utils/formatters";
-import { ADMIN_BASE_PATH } from "../../utils/adminPath";
 
 type Period = DashboardQuery["period"];
 
@@ -59,10 +57,11 @@ export default function AdminDashboardPage() {
 
       try {
         let query: DashboardQuery;
+
         if (selectedPeriod === "custom") {
-          // Parse date-only values as local dates to avoid UTC date shifting.
           const [sy, sm, sd] = startDate.split("-").map(Number);
           const [ey, em, ed] = endDate.split("-").map(Number);
+
           const start = new Date(sy, sm - 1, sd, 0, 0, 0, 0);
           const end = new Date(ey, em - 1, ed, 23, 59, 59, 999);
 
@@ -77,6 +76,7 @@ export default function AdminDashboardPage() {
               "Choose a valid date range. Start date must not be after end date.",
             );
           }
+
           query = {
             period: "custom",
             startDate: start.toISOString(),
@@ -104,7 +104,7 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     void loadDashboard("7d");
-  }, []); // Load the default seven-day period once on mount.
+  }, []);
 
   const handlePeriodChange = (value: Period) => {
     setPeriod(value);
@@ -112,6 +112,7 @@ export default function AdminDashboardPage() {
   };
 
   const totalRevenue = Number(stats?.revenue?.[0]?.totalRevenue ?? 0);
+
   const cards = [
     {
       label: "Total Revenue",
@@ -140,56 +141,60 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
+    <div className="w-full min-w-0 space-y-5 sm:space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
             Admin Dashboard
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-400 sm:text-sm">
             Store metrics for the selected reporting period
           </p>
         </div>
       </div>
 
+      {/* Date Filters */}
       <section
-        className="liquid-glass flex flex-wrap items-end gap-3 rounded-2xl p-4"
+        className="liquid-glass flex min-w-0 flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:flex-wrap sm:items-end sm:p-4"
         aria-label="Dashboard date filters"
       >
-        <label className="min-w-36 flex-1 text-sm text-[#fff]">
+        <label className="w-full min-w-0 text-sm text-white sm:min-w-36 sm:flex-1">
           Reporting period
           <select
             value={period}
             onChange={(e) => handlePeriodChange(e.target.value as Period)}
-            className="glass-input mt-1"
+            className="glass-input mt-1 w-full"
           >
-            <option value="7d" className="bg-white  text-black">
+            <option value="7d" className="bg-white text-black">
               Last 7 days
             </option>
-            <option value="30d" className="bg-white  text-black">
+            <option value="30d" className="bg-white text-black">
               Last 30 days
             </option>
-            <option value="90d" className="bg-white  text-black">
+            <option value="90d" className="bg-white text-black">
               Last 90 days
             </option>
-            <option value="custom" className="bg-white  text-black">
+            <option value="custom" className="bg-white text-black">
               Custom range
             </option>
           </select>
         </label>
+
         {period === "custom" && (
           <>
-            <label className="min-w-36 flex-1 text-xs text-slate-400">
+            <label className="w-full min-w-0 text-xs text-slate-400 sm:min-w-36 sm:flex-1">
               Start date
               <input
                 type="date"
                 value={startDate}
                 max={endDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="glass-input mt-1"
+                className="glass-input mt-1 w-full"
               />
             </label>
-            <label className="min-w-36 flex-1 text-xs text-slate-400">
+
+            <label className="w-full min-w-0 text-xs text-slate-400 sm:min-w-36 sm:flex-1">
               End date
               <input
                 type="date"
@@ -197,35 +202,36 @@ export default function AdminDashboardPage() {
                 min={startDate}
                 max={dateInputValue(new Date())}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="glass-input mt-1"
+                className="glass-input mt-1 w-full"
               />
             </label>
+
             <button
               type="button"
               onClick={() => void loadDashboard("custom")}
               disabled={loading || !startDate || !endDate}
-              className="glass-btn-primary inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="glass-btn-primary inline-flex min-h-11 w-full items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               Apply dates
             </button>
           </>
         )}
+
         <button
           type="button"
           onClick={() => void loadDashboard(period)}
           disabled={loading}
           aria-label="Refresh dashboard"
-          className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs text-slate-200 transition hover:bg-white/10 disabled:opacity-50 sm:w-auto"
         >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
-          />{" "}
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           Refresh
         </button>
       </section>
 
+      {/* Loading State */}
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
@@ -234,82 +240,105 @@ export default function AdminDashboardPage() {
           ))}
         </div>
       ) : error ? (
-        <div className="liquid-glass rounded-2xl p-6 text-center">
-          <p className="text-sm text-rose-300">{error}</p>
+        <div className="liquid-glass rounded-2xl p-5 text-center sm:p-6">
+          <p className="break-words text-sm text-rose-300">{error}</p>
           <button
             type="button"
             onClick={() => void loadDashboard(period)}
-            className="glass-btn-primary mt-4"
+            className="glass-btn-primary mt-4 min-h-10"
           >
             Try again
           </button>
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Statistics Cards */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
             {cards.map((card) => {
               const Icon = card.icon;
+
               return (
-                <div key={card.label} className="liquid-glass rounded-2xl p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">
+                <div
+                  key={card.label}
+                  className="liquid-glass min-w-0 rounded-2xl p-4 sm:p-5"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-medium text-slate-400 sm:text-sm">
                       {card.label}
                     </span>
-                    <span className="rounded-xl bg-cyan-500/15 p-2 text-cyan-300">
+
+                    <span className="shrink-0 rounded-xl bg-cyan-500/15 p-2 text-cyan-300">
                       <Icon className="h-4 w-4" />
                     </span>
                   </div>
-                  <p className="mt-3 font-display text-2xl font-bold text-white">
+
+                  <p className="mt-3 break-words font-display text-xl font-bold text-white sm:text-2xl">
                     {card.value}
                   </p>
+
                   <p className="mt-1 text-xs text-slate-400">{card.sub}</p>
                 </div>
               );
             })}
           </div>
 
-          <div className="liquid-glass rounded-2xl p-6">
-            <h2 className="font-display text-lg font-semibold text-white">
-              Recent Orders
-            </h2>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-sm">
+          {/* Recent Orders */}
+          <section className="liquid-glass min-w-0 rounded-2xl p-3 sm:p-5 md:p-6">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="font-display text-lg font-semibold text-white">
+                Recent Orders
+              </h2>
+              <p className="text-xs text-slate-400">Latest 8 orders</p>
+            </div>
+
+            <div className="mt-4 w-full min-w-0 overflow-x-auto">
+              <table className="w-full min-w-[650px] text-left text-sm">
                 <thead className="border-b border-white/10 text-xs uppercase text-slate-400">
                   <tr>
-                    <th className="pb-3">Order #</th>
-                    <th className="pb-3">Customer</th>
-                    <th className="pb-3">City</th>
-                    <th className="pb-3">Status</th>
-                    <th className="pb-3 text-right">Amount</th>
+                    <th className="whitespace-nowrap pb-3 pr-4">Order #</th>
+                    <th className="whitespace-nowrap pb-3 pr-4">Customer</th>
+                    <th className="whitespace-nowrap pb-3 pr-4">City</th>
+                    <th className="whitespace-nowrap pb-3 pr-4">Status</th>
+                    <th className="whitespace-nowrap pb-3 text-right">
+                      Amount
+                    </th>
                   </tr>
                 </thead>
+
                 <tbody className="divide-y divide-white/10">
                   {(stats?.orders ?? []).slice(0, 8).map((order) => (
                     <tr key={order.id}>
-                      <td className="py-3 font-mono text-xs text-cyan-300">
+                      <td className="whitespace-nowrap py-3 pr-4 font-mono text-xs text-cyan-300">
                         {order.orderNumber}
                       </td>
-                      <td className="py-3 text-white">{order.shippingName}</td>
-                      <td className="py-3 text-slate-400">
+
+                      <td className="max-w-48 truncate py-3 pr-4 text-white">
+                        {order.shippingName}
+                      </td>
+
+                      <td className="whitespace-nowrap py-3 pr-4 text-slate-400">
                         {order.shippingCity}
                       </td>
-                      <td className="py-3">
+
+                      <td className="whitespace-nowrap py-3 pr-4">
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClass(order.status)}`}
+                          className={`inline-block rounded-full border px-2.5 py-1 text-xs font-medium ${getStatusBadgeClass(order.status)}`}
                         >
                           {order.status}
                         </span>
                       </td>
-                      <td className="py-3 text-right font-semibold text-white">
+
+                      <td className="whitespace-nowrap py-3 text-right font-semibold text-white">
                         {formatCurrency(order.totalAmount)}
                       </td>
                     </tr>
                   ))}
+
                   {(!stats?.orders || stats.orders.length === 0) && (
                     <tr>
                       <td
                         colSpan={5}
-                        className="py-6 text-center text-xs text-slate-400"
+                        className="py-8 text-center text-xs text-slate-400"
                       >
                         No recent orders in this period.
                       </td>
@@ -318,7 +347,11 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+
+            <p className="mt-3 text-[11px] text-slate-500 sm:hidden">
+              Swipe horizontally to view all order details.
+            </p>
+          </section>
         </>
       )}
     </div>

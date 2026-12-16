@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LogIn, Lock, Mail } from "lucide-react";
@@ -24,13 +25,17 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     try {
       const user = await dispatch(
         loginUser({ mobileOremail, password, role }),
       ).unwrap();
+
       toast.success(`Welcome back, ${user.name}!`);
+
       dispatch(fetchCart());
       dispatch(fetchWishlist());
+
       if (user.role === "ADMIN" && role === "ADMIN") {
         navigate(ADMIN_BASE_PATH, { replace: true });
       } else {
@@ -42,24 +47,38 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[72vh] max-w-md items-center justify-center">
-      <div className="liquid-glass w-full rounded-3xl p-7 sm:p-8">
+    <div className="mx-auto flex min-h-[72vh] w-full min-w-0 items-center justify-center px-3 py-8 sm:px-5 sm:py-10">
+      <div className="liquid-glass w-full max-w-md min-w-0 rounded-2xl p-4 sm:rounded-3xl sm:p-7 md:p-8">
         <div className="mb-6 text-center">
           <h1 className="font-display text-2xl font-bold text-white">
             Sign In
           </h1>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-2 rounded-xl bg-white/5 p-1">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Customer / Admin selector */}
+          <div className="relative grid grid-cols-2 gap-1 overflow-hidden rounded-xl border border-white/10 bg-white/5 p-1">
+            {/* Sliding liquid background */}
+            <div
+              className={`absolute bottom-1 top-1 w-[calc(50%-4px)] rounded-lg bg-[#2563eb] shadow-lg transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                role === "ADMIN"
+                  ? "translate-x-[calc(100%+4px)]"
+                  : "translate-x-0"
+              }`}
+            >
+              <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-white/10 via-transparent to-white/10" />
+              <div className="absolute inset-0 rounded-lg shadow-[inset_0_1px_1px_rgba(255,255,255,0.25)]" />
+            </div>
+
             {(["USER", "ADMIN"] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRole(r)}
-                className={`rounded-lg py-2 text-xs font-semibold transition ${
+                aria-pressed={role === r}
+                className={`relative z-10 min-h-11 rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors duration-300 sm:text-sm ${
                   role === r
-                    ? "glass-btn-secondary bg-[#2563eb] hover:bg-[#2563eb] text-white shadow"
+                    ? "text-white"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -68,43 +87,48 @@ export default function LoginPage() {
             ))}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className="mb-1.5 block text-xs font-medium text-slate-300">
               Email or Mobile Number
             </label>
+
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
               <input
                 required
                 value={mobileOremail}
                 onChange={(e) => setMobileOremail(e.target.value)}
-                placeholder="Email Or Mobile"
-                className="glass-input pl-10 bg-transparent"
+                placeholder="Email or Mobile"
+                className="glass-input w-full bg-transparent pl-10"
               />
             </div>
           </div>
 
-          <div>
-            <div className="mb-1.5 flex items-center justify-between">
+          <div className="min-w-0">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-medium text-slate-300">
                 Password
               </label>
+
               <Link
                 to="/forgot-password"
-                className="text-xs text-[#fff] hover:underline"
+                className="text-xs text-white transition-colors hover:text-blue-300 hover:underline"
               >
                 Forgot password?
               </Link>
             </div>
+
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
               <input
                 required
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
-                className="glass-input pl-10 bg-transparent "
+                className="glass-input w-full bg-transparent pl-10"
               />
             </div>
           </div>
@@ -112,18 +136,19 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="glass-btn-secondary bg-[#2563eb] w-full py-3"
+            className="glass-btn-secondary flex min-h-12 w-full items-center justify-center gap-2 bg-[#2563eb] py-3 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogIn className="h-4 w-4" />
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-md flex flex-col gap-3 text-slate-400">
+        <p className="mt-6 flex flex-col items-center gap-3 text-center text-sm text-slate-400 sm:text-base">
           Don&apos;t have an account?
+
           <Link
             to="/register"
-            className="font-semibold text-[#fff] hover:underline"
+            className="font-semibold text-white transition-colors hover:text-blue-300 hover:underline"
           >
             Create one
           </Link>
